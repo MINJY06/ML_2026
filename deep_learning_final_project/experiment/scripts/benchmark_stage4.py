@@ -37,7 +37,7 @@ def feat(m):
     return [D.MolWt(m), Crippen.MolLogP(m), L.NumHDonors(m), L.NumHAcceptors(m), D.TPSA(m), L.NumRotatableBonds(m)]
 
 
-esol = pd.read_csv(ROOT.parent / "W13_학생실습_보고서예시포함" / "delaney-processed.csv")
+esol = pd.read_csv(ROOT / "inputs" / "delaney-processed.csv")
 ms = [Chem.MolFromSmiles(s) for s in esol["smiles"]]
 X = np.array([feat(m) for m in ms]); y = esol["measured log solubility in mols per litre"].values
 grp = [M.MurckoScaffoldSmiles(mol=m) for m in ms]

@@ -9,6 +9,7 @@ __pycache__/
 experiment/inputs/*
 !experiment/inputs/existing_classroom_SMILES.csv
 !experiment/inputs/dpp4_enrichment/
+!experiment/inputs/delaney-processed.csv
 experiment/results/**/molecule_scaffolds.csv
 experiment/results/**/scaffold_groups.csv
 experiment/results/**/*.sqlite

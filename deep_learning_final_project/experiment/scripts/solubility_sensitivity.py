@@ -13,7 +13,7 @@ assert d.index.equals(r.index) and len(d)==845689
 valid=d.pred_logS.notna(); assert np.isfinite(d.pred_logS[valid]).all() and (~valid).sum()==summary['n_failed']
 # Stored predictions have three decimals. Only exact displayed ties require reconstruction.
 cuts=[-4.5,-4.,-3.5]; ties=d.pred_logS.isin(cuts)
-es=pd.read_csv(s.ROOT.parent/'W13_학생실습_보고서예시포함'/'delaney-processed.csv'); X=np.array([s.feat(x) for x in es.smiles]); y=es['measured log solubility in mols per litre'].values
+es=pd.read_csv(s.ROOT/'inputs'/'delaney-processed.csv'); X=np.array([s.feat(x) for x in es.smiles]); y=es['measured log solubility in mols per litre'].values
 g=[s.M.MurckoScaffoldSmiles(mol=s.Chem.MolFromSmiles(x)) for x in es.smiles]; tr,te=next(s.GroupShuffleSplit(n_splits=1,test_size=.2,random_state=s.SEED).split(X,y,g)); model=s.make_pipeline(s.StandardScaler(),s.MLPRegressor(hidden_layer_sizes=(32,16),early_stopping=True,max_iter=1000,random_state=s.SEED));model.fit(X[tr],y[tr]); held=pd.read_csv(out/'stage4a_heldout_pred.csv');np.testing.assert_allclose(model.predict(X[te]),held.pred_logS,atol=1e-9)
 p=d.pred_logS.copy()
 if ties.any():

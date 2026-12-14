@@ -1,6 +1,6 @@
 """4a 용해도 필터: ESOL(Delaney) MLP 학습 -> 3단계 대표 전체의 logS 예측 -> 기준 적용.
 기준: 예측 logS >= -4 통과. 경계(-4 +- MAE)는 borderline 표시(제외하지 않음).
-입력: results/screen/stage3_representatives.csv, W13_학생실습_보고서예시포함/delaney-processed.csv
+입력: results/screen/stage3_representatives.csv, experiment/inputs/delaney-processed.csv
 출력: results/screen/stage4a_solubility.csv, stage4a_heldout_pred.csv, stage4a_summary.json
 """
 import json, time
@@ -33,7 +33,7 @@ def feat(smi):
 
 def main():
     t0 = time.time()
-    esol = pd.read_csv(ROOT.parent / "W13_학생실습_보고서예시포함" / "delaney-processed.csv")
+    esol = pd.read_csv(ROOT / "inputs" / "delaney-processed.csv")
     X = np.array([feat(s) for s in esol["smiles"]])
     y = esol["measured log solubility in mols per litre"].values
     grp = [M.MurckoScaffoldSmiles(mol=Chem.MolFromSmiles(s)) for s in esol["smiles"]]

@@ -68,9 +68,9 @@ ChEMBL 웹 전체 화합물 수와 내려받은 ChEMBL 37 구조 파일의 행 �
 
 ## 4. 용해도 MLP와 기준 민감도
 
-[Delaney ESOL](https://doi.org/10.1021/ci034243x)의 **실측 logS**로 자체 MLP 회귀를 학습. 원 ESOL 식이나 SwissADME 웹 모델을 실행한 게 아니다. `experiment/scripts/stage4a_solubility.py`, `solubility_sensitivity.py`(같은 scripts 폴더), 수업 배포 `W13_학생실습_보고서예시포함/delaney-processed.csv`. MW, cLogP, HBD, HBA, TPSA, 회전결합 수 → StandardScaler + scikit-learn MLP(32,16), 조기 종료, 최대 1000회, seed 13. 골격 단위 GroupShuffleSplit, 1,025개 학습, 103개 평가, MAE 0.70 log 단위, R² 0.846. 저비용 물성 모델을 전수 적용한 뒤 비싼 도킹을 나중에 수행한다. cLogP는 logS가 아니다.
+[Delaney ESOL](https://doi.org/10.1021/ci034243x)의 **실측 logS**로 자체 MLP 회귀를 학습. 원 ESOL 식이나 SwissADME 웹 모델을 실행한 게 아니다. `experiment/scripts/stage4a_solubility.py`, `solubility_sensitivity.py`(같은 scripts 폴더), 수업 배포 자료를 복사한 `experiment/inputs/delaney-processed.csv`. MW, cLogP, HBD, HBA, TPSA, 회전결합 수 → StandardScaler + scikit-learn MLP(32,16), 조기 종료, 최대 1000회, seed 13. 골격 단위 GroupShuffleSplit, 1,025개 학습, 103개 평가, MAE 0.70 log 단위, R² 0.846. 저비용 물성 모델을 전수 적용한 뒤 비싼 도킹을 나중에 수행한다. cLogP는 logS가 아니다.
 
-logS = log10(S in mol/L). −4 = 0.1 mmol/L. 직접 참조는 W13 예시 보고서 3.1절 표 3; [SwissADME, Daina et al., Computational Methods](https://doi.org/10.1038/srep42717)의 moderately soluble/soluble 경계이기도 하다. 그 이상을 유지한다는 것은 **프로젝트 결정**이며 특정 질병의 약효 문턱이 아니다. 경구 투여에 필요한 용해도는 용량·pH·제형에 따라서도 달라진다.
+logS = log10(S in mol/L). −4 = 0.1 mmol/L. 기준은 수업 예시 보고서(이 저장소에는 포함하지 않음)의 용해도 기준을 따랐고; [SwissADME, Daina et al., Computational Methods](https://doi.org/10.1038/srep42717)의 moderately soluble/soluble 경계이기도 하다. 그 이상을 유지한다는 것은 **프로젝트 결정**이며 특정 질병의 약효 문턱이 아니다. 경구 투여에 필요한 용해도는 용량·pH·제형에 따라서도 달라진다.
 
 |예측 logS 기준|통과/성공 845,689|통과율|
 |---|---:|---:|
@@ -110,7 +110,7 @@ logS = log10(S in mol/L). −4 = 0.1 mmol/L. 직접 참조는 W13 예시 보고�
 
 ## 7. Solar Pro 4 출력 계약
 
-- W13 수업 예시(EGFR/1M17: 512→453→442→121)는 전처리와 예측·오차 설명의 형식 참고용. 그 결과나 실습 표본 추출 규칙을 DPP-4 실적으로 섞지 않는다. 녹취·배점·제출 체크리스트는 첨부 가이드 참고. 모델 다양성 30/가독성 30/스킬 재현성 20/추가 20. 모델 설명은 알고리즘 장황한 설명보다 ‘입력 → 출력 → 선택 이유 → 판단의 한계’로 쓴다.
+- 수업 예시(EGFR/1M17: 512→453→442→121)는 이 저장소에 포함하지 않았다. 전처리와 예측·오차 설명의 형식 참고용이었을 뿐이며, 그 결과나 실습 표본 추출 규칙을 DPP-4 실적으로 섞지 않는다. 녹취·배점·제출 체크리스트는 첨부 가이드 참고. 모델 다양성 30/가독성 30/스킬 재현성 20/추가 20. 모델 설명은 알고리즘 장황한 설명보다 ‘입력 → 출력 → 선택 이유 → 판단의 한계’로 쓴다.
 - `experiment/`는 근거, `skill/`은 지침, `report/`는 최종 파일. 정식 작성 모델은 Solar Pro 4. 본문 11pt, 최대 20쪽, 5~7쪽 권장. 사람이 Word 문구를 고치지 말고 스킬 수정 후 새 세션에서 재생한다. 수치에는 파일·열·분모, 외부 사실에는 개별 URL/DOI. 대표 구조에는 ID. matplotlib 그림은 `experiment/scripts/report_plots.py`로 원자료에서 재생성: (1) 순차 필터와 병렬 평가의 선별 흐름(`screening_counts.png`), (2) 후보 도킹 산점도와 활성 대 decoy ROC 대조(`docking_scatter.png`), (3) 최종 후보 구조(`finalist_review/structures.png`). 표·그림에서 똑같은 수를 불필요하게 반복하지 않는다.
 - 새 clone + 새 Solar 세션에서 숫자·ID·근거 일치를 확인한다. 수업에서 제공한 AI 검증 로그 양식(hwpx, 이 저장소에는 포함하지 않음)에는 실제 사용 도구·프롬프트·파일 및 직접 검산한 사례를 기록. API 키·토큰 금지. **이 스킬을 작성한 것은 Solar 보고서 생성이나 교수님의 재생 시험에 성공했다는 뜻이 아니다.**
 
