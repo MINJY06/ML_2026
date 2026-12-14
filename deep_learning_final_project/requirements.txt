@@ -13,5 +13,3 @@ dimorphite_dl==2.1.0
 # ADMET predictions (predict_pass4a.py) used the pretrained admet-ai package (https://doi.org/10.1093/bioinformatics/btae416);
 # install it separately only to regenerate experiment/results/screen/pass4a_models/admet.csv.
 # GNINA runs in Docker: gnina/gnina:v1.3.3
-python-docx==1.2.0
-pillow
