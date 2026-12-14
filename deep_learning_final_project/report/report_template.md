@@ -58,7 +58,7 @@
 
 ![후보 도킹 산점도와 대조 실험 ROC](experiment/results/report_figures/docking_scatter.png)
 
-【작성: 산점도와 ROC 해석. AUC가 무작위 수준임을 먼저 쓴다】
+【작성: 산점도와 ROC 해석. 1차 대조와 전하를 맞춘 2차 대조의 AUC를 함께 쓰고 효과가 약하다(AUC 0.6 안팎)는 점을 먼저 쓴다】
 
 ## 5. 최종 후보
 

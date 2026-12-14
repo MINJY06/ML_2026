@@ -23,6 +23,9 @@ for k in ids:
         cnnscore=round(r.cnn, 3), affinity=round(r.aff, 2), dock_rank_cnn=int(r.dock_rank), pred_pIC50=round(r.pic50, 2), hERG=round(r.hERG, 2), AMES=round(r.AMES, 2), DILI=round(r.DILI, 2), pred_logS=round(r.logS, 2),
         contact_jaccard_vs_linagliptin=p.jaccard_ref, pose_centroid_to_ref_A=p.centroid_to_ref_A, seed_n=len(s), seed_cnn_min=round(s.cnnscore.min(), 3), seed_cnn_max=round(s.cnnscore.max(), 3),
         seed_pose_rmsd_max_A=m.rmsd_to_seed13.max(), obabel_states_pH6p4_8p4=int(grid.loc[k, 'n_states']), dimorphite_charges_range=prot.loc[k, 'dimorphite_range_charges'], dimorphite_pH7p4_equals_docked=bool(prot.loc[k, 'docked_state_equals_dimorphite_74'])))
+jp = pd.read_csv(R / 'screen/pass4a_models/joint_predictions.csv', usecols=['chembl_id', 'in_training', 'known_measured']).set_index('chembl_id')
+for row in rows:  # pIC50 in this table is a model prediction; these flags show whether a measured CHEMBL284 IC50 exists (ID match only)
+    row['in_activity_model_training'] = bool(jp.loc[row['chembl_id'], 'in_training']); row['has_measured_chembl284_ic50'] = bool(jp.loc[row['chembl_id'], 'known_measured'])
 pd.DataFrame(rows).to_csv(O / 'summary.csv', index=False, encoding='utf-8')
 pd.read_csv(A / 'ph_grid_finalists.csv').query('chembl_id in @ids').to_csv(O / 'ph_grid.csv', index=False)
 pose.loc[ids].reset_index().drop(columns=['smiles'], errors='ignore').to_csv(O / 'pose_check.csv', index=False)

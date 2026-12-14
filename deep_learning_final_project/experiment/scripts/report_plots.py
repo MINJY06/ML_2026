@@ -51,12 +51,15 @@ for (k, mk), off in zip([(k, 'D') for k in ids] + [(k, 's') for k in reserve], O
     a.annotate(k.replace('CHEMBL', ''), (r.aff, r.cnn), xytext=off, textcoords='offset points', fontsize=7, arrowprops=dict(arrowstyle='-', lw=.4))
 a.set(xlabel='GNINA affinity (kcal/mol; lower = stronger predicted)', ylabel='GNINA CNN pose score (higher = more plausible pose)', ylim=(.2, 1.0))
 a.invert_xaxis(); a.legend(fontsize=7, loc='lower left'); a.set_title('(a) Candidates: diamonds = final 5, square = reserve', fontsize=9)
-y = enr.label.values
-S = {'CNNscore': enr.cnnscore.values, 'affinity (sign flipped)': -enr.affinity.values, 'random score': np.random.default_rng(13).random(len(y))}
-for (n, s), c in zip(S.items(), ['#096b55', '#ae5a16', '#888888']):
-    fpr, tpr, _ = roc_curve(y, s); b.plot(fpr, tpr, c=c, lw=1.6, label=f'{n}  AUC {roc_auc_score(y, s):.3f}')
-b.plot([0, 1], [0, 1], 'k:', lw=.8); b.set(xlabel='False positive rate', ylabel='True positive rate'); b.legend(fontsize=7, loc='lower right')
-b.set_title(f'(b) Control: {int(y.sum())} DPP-4 actives vs {int((1 - y).sum())} matched decoys', fontsize=9)
+enr2 = pd.read_csv(R / 'enrichment_dpp4_charge/results.csv'); enr2 = enr2[enr2.status == 'ok']
+y1, y2 = enr.label.values, enr2.label.values
+S = [('CNNscore, control 1', y1, enr.cnnscore.values, '#096b55', '--', 1.1), ('affinity, control 1', y1, -enr.affinity.values, '#ae5a16', '--', 1.1),
+     ('CNNscore, charge-matched', y2, enr2.cnnscore.values, '#096b55', '-', 1.8), ('affinity, charge-matched', y2, -enr2.affinity.values, '#ae5a16', '-', 1.8),
+     ('random score', y2, np.random.default_rng(13).random(len(y2)), '#888888', '-', 1.2)]
+for n, yy, s, c, ls, lw in S:
+    fpr, tpr, _ = roc_curve(yy, s); b.plot(fpr, tpr, c=c, ls=ls, lw=lw, label=f'{n}  AUC {roc_auc_score(yy, s):.3f}')
+b.plot([0, 1], [0, 1], 'k:', lw=.8); b.set(xlabel='False positive rate', ylabel='True positive rate'); b.legend(fontsize=6.5, loc='lower right')
+b.set_title(f'(b) Control: {int(y2.sum())} actives vs decoys\ndashed: {int((1 - y1).sum())} decoys, solid: {int((1 - y2).sum())} charge-matched decoys', fontsize=8.5)
 fig.tight_layout(); fig.savefig(F / 'docking_scatter.png', dpi=200); plt.close(fig)
 
 # ---- Figure 3: final 5 + reserve ----

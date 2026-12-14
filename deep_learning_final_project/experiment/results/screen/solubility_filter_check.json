@@ -1,0 +1,32 @@
+{
+ "heldout_mae": 0.7,
+ "heldout_r2": 0.846,
+ "n_actives": 2244,
+ "actives_pass": 969,
+ "actives_pass_pct": 43.2,
+ "actives_out_of_esol_range_pct": 28.3,
+ "gliptins": {
+  "sitagliptin": {
+   "pred_logS": -3.8,
+   "passes": true
+  },
+  "linagliptin": {
+   "pred_logS": -3.21,
+   "passes": true
+  },
+  "vildagliptin": {
+   "pred_logS": -2.88,
+   "passes": true
+  },
+  "alogliptin": {
+   "pred_logS": -2.97,
+   "passes": true
+  },
+  "saxagliptin": {
+   "pred_logS": -3.0,
+   "passes": true
+  }
+ },
+ "library_pass_pct": 33.04,
+ "library_out_of_esol_range_n": null
+}

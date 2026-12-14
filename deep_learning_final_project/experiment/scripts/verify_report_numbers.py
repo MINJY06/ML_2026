@@ -25,6 +25,8 @@ jp = joint[joint.pass_joint.astype(str) == 'True']; check('activity AND ADMET pa
 check('oral priority', int(((jp.HIA_Hou >= .5) & (jp.Bioavailability_Ma >= .5) & (jp.CYP3A4_Veith <= .5)).sum()), 4970)
 e = json.load(open(R / 'enrichment_dpp4/enrichment_summary.json', encoding='utf-8'))
 check('control actives / decoys docked', (e['n_active'], e['n_decoy']), (94, 485)); check('CNNscore AUC', e['CNNscore']['auc'], 0.557); check('affinity AUC', e['affinity (낮을수록 강함, 부호 반전)']['auc'], 0.568)
+e2 = json.load(open(R / 'enrichment_dpp4_charge/enrichment_summary.json', encoding='utf-8'))
+check('charge-matched control actives / decoys', (e2['n_active'], e2['n_decoy']), (94, 470)); check('charge-matched CNNscore AUC', e2['CNNscore']['auc'], 0.593); check('charge-matched affinity AUC', e2['affinity (낮을수록 강함, 부호 반전)']['auc'], 0.601)
 gate = json.load(open(R / 'full4970/gate_gpu.json', encoding='utf-8')); check('reference-drug gate passed (RMSD < 2 A)', (gate['gate'], round(gate['rmsd'], 3)), (True, 1.526))
 for f in ('screening_counts.png', 'docking_scatter.png'): check(f'figure exists: report_figures/{f}', (R / 'report_figures' / f).exists(), True)
 check('figure exists: finalist_review/structures.png', (R / 'finalist_review/structures.png').exists(), True)
