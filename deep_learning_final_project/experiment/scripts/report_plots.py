@@ -27,11 +27,19 @@ stages = [('ChEMBL 37 records', 2897819), ('Unique parent structures', int(cnt.n
           ('ADMET/logS clean, 1 per scaffold', sel['pareto_clean_scaffolds']), ('Final candidates (top 5 by CNN)', len(ids))]
 assert [v for _, v in stages][-6:] == [5740, 4970, 4673, 34, 13, 5], stages
 assert len(res) == 4970
-fig, ax = plt.subplots(figsize=(8, 5.2)); labels, vals = zip(*stages)
-ax.barh(labels, vals, color=['#287f79'] * 7 + ['#096b55', '#ae5a16', '#ae5a16', '#8c2d19']); ax.invert_yaxis(); ax.set_xscale('log'); ax.set_xlim(1, 3e7)
-ax.set_xlabel('Compound count (log scale)'); ax.set_title('DPP-4 screening flow (4,970 docked; 297 prep failures have no score)', fontsize=9)
-for i, v in enumerate(vals): ax.text(v * 1.15, i, f'{v:,}', va='center', fontsize=8)
-fig.tight_layout(); fig.savefig(F / 'screening_counts.png', dpi=200); plt.close(fig)
+labels, vals = zip(*stages)
+w = np.log10(np.array(vals, float)) / np.log10(max(vals))  # funnel half-width ~ log10(count): the counts span 7 orders of magnitude
+colors = ['#287f79'] * 7 + ['#096b55', '#ae5a16', '#ae5a16', '#8c2d19']
+fig, ax = plt.subplots(figsize=(8.2, 5.6)); n = len(vals); H = 0.86
+for i in range(n):
+    top, bot = w[i], (w[i + 1] if i + 1 < n else w[i] * 0.8)
+    ax.fill([-top, top, bot, -bot], [-i, -i, -i - H, -i - H], color=colors[i], alpha=.92, lw=0)
+    ax.text(0, -i - H / 2, f'{vals[i]:,}', ha='center', va='center', color='white', fontsize=9, fontweight='bold')
+    ax.text(-1.04, -i - H / 2, labels[i], ha='right', va='center', fontsize=8.5)
+ax.set_xlim(-1.04, 1.04); ax.set_ylim(-n, 0.1); ax.axis('off')
+ax.set_title('DPP-4 screening funnel (width = log10 of count)', fontsize=9)
+fig.subplots_adjust(left=0.42, right=0.99, top=0.93, bottom=0.02)
+fig.savefig(F / 'screening_counts.png', dpi=200); plt.close(fig)
 
 # ---- Figure 2: (a) all scored candidates; (b) ROC of actives vs matched decoys (docking control) ----
 fig, (a, b) = plt.subplots(1, 2, figsize=(11, 4.6), gridspec_kw=dict(width_ratios=[1.25, 1]))
@@ -55,4 +63,35 @@ fig.tight_layout(); fig.savefig(F / 'docking_scatter.png', dpi=200); plt.close(f
 order = ids + reserve; mols = [Chem.MolFromSmiles(fin.loc[k, 'smiles']) for k in order]
 leg = [f"{k} [{fin.loc[k, 'role']}]\nCNN {scx.loc[k, 'cnn']:.3f}  aff {scx.loc[k, 'aff']:.2f}  pIC50 {scx.loc[k, 'pic50']:.2f}" for k in order]
 Draw.MolsToGridImage(mols, molsPerRow=3, subImgSize=(430, 330), legends=leg).save(str(R / 'finalist_review/structures.png'))
+
+# ---- Figure 4: reference structure 2RGU (chain A C-alpha trace, linagliptin, pocket residues) ----
+from rdkit.Chem import Draw as _Draw
+rec = [l for l in open(R / 'full4970/receptor.pdb') if l.startswith('ATOM')]
+ca = [(l[17:20].strip(), int(l[22:26]), np.array([float(l[30:38]), float(l[38:46]), float(l[46:54])])) for l in rec if l[12:16] == ' CA ']
+allatoms = np.array([[float(l[30:38]), float(l[38:46]), float(l[46:54])] for l in rec])
+nat = Chem.MolFromMolBlock(open(R / 'full4970/native.sdf').read().split('$$$$')[0], removeHs=True)
+lig = nat.GetConformer().GetPositions()
+cax = np.array([c[2] for c in ca]); mu = cax.mean(0); u, sv, vt = np.linalg.svd(cax - mu); P = vt[:2].T
+proj = lambda x: (x - mu) @ P
+near = {}
+for l in rec:
+    d = np.linalg.norm(lig - np.array([float(l[30:38]), float(l[38:46]), float(l[46:54])]), axis=1).min()
+    if d <= 4.0: near[(l[17:20].strip(), int(l[22:26]))] = True
+KEY = {125: 'Arg125', 205: 'Glu205', 206: 'Glu206', 547: 'Tyr547', 630: 'Ser630', 662: 'Tyr662', 666: 'Tyr666', 740: 'His740'}
+fig, (a, b) = plt.subplots(1, 2, figsize=(11, 4.8), gridspec_kw=dict(width_ratios=[1.35, 1]))
+xy = proj(cax); a.plot(xy[:, 0], xy[:, 1], c='#9aa5a8', lw=.7, zorder=1, label='DPP-4 chain A (C-alpha trace, 728 residues)')
+pk = np.array([proj(c[2]) for c in ca if (c[0], c[1]) in near]); a.scatter(pk[:, 0], pk[:, 1], s=14, c='#287f79', zorder=3, label=f'pocket residues within 4 A of linagliptin (n={len(pk)})')
+for (rn, rid, pos) in ca:
+    if rid in KEY and (rn, rid) in near:
+        q = proj(pos); k = list(KEY).index(rid); a.annotate(KEY[rid], q, xytext=((14, 16), (-48, 18), (14, -18), (-50, -16))[k % 4], textcoords='offset points', fontsize=7.5, color='#0b4f46', arrowprops=dict(arrowstyle='-', lw=.5))
+for bd in nat.GetBonds():
+    i, j = bd.GetBeginAtomIdx(), bd.GetEndAtomIdx(); q = proj(lig[[i, j]]); a.plot(q[:, 0], q[:, 1], c='#ae5a16', lw=2.2, zorder=4)
+a.plot([], [], c='#ae5a16', lw=2.2, label='linagliptin (BI 1356, crystal pose)'); lc = proj(lig).mean(0); a.set_xlim(lc[0] - 15, lc[0] + 15); a.set_ylim(lc[1] - 13, lc[1] + 13); a.set_aspect('equal'); a.axis('off'); a.legend(fontsize=7, loc='upper right', frameon=True, framealpha=.92)
+a.set_title('(a) 2RGU pocket (zoomed view of chain A, C-alpha trace)', fontsize=9)
+im = _Draw.MolToImage(nat if False else Chem.MolFromSmiles('CC#CCn1c(nc2c1c(=O)n(Cc1nc(C)c3c(n1)cccc3)c(=O)n2C)N1CCC[C@H](C1)N'), size=(520, 360))
+b.imshow(im); b.axis('off'); b.set_title('(b) Linagliptin (reference ligand, BI 1356)', fontsize=9)
+names = ', '.join(sorted({f'{rn.title()}{rid}' for (rn, rid) in near}, key=lambda t: int(''.join(ch for ch in t if ch.isdigit()))))
+b.text(0.5, -0.04, 'Residues within 4 A of the crystal ligand (n=%d):\n%s' % (len(near), names), transform=b.transAxes, ha='center', va='top', fontsize=6.5, wrap=True)
+fig.subplots_adjust(bottom=0.2, wspace=0.05); fig.savefig(F / 'structure_2rgu.png', dpi=200, bbox_inches='tight'); plt.close(fig)
+
 print('figures written:', sorted(x.name for x in F.glob('*.png')), 'structures.png')
