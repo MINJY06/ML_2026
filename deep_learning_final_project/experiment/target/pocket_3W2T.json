@@ -1,0 +1,46 @@
+{
+  "pdb": "3W2T",
+  "chain": "A",
+  "ligand": "LF7",
+  "n_ligand_atoms": 22,
+  "n_protein_atoms": 5971,
+  "center_xyz": [
+    54.816,
+    63.511,
+    35.87
+  ],
+  "box_size_xyz": [
+    24.1,
+    20.4,
+    23.0
+  ],
+  "box_rule": "ligand bbox + 8.0 A padding each side",
+  "pocket_cutoff_A": 4.5,
+  "n_pocket_residues": 14,
+  "pocket_residues": [
+    "ARG125",
+    "GLU205",
+    "GLU206",
+    "PHE357",
+    "TYR547",
+    "SER630",
+    "TYR631",
+    "VAL656",
+    "TRP659",
+    "TYR662",
+    "TYR666",
+    "ASN710",
+    "VAL711",
+    "HIS740"
+  ],
+  "catalytic_triad": [
+    "SER630",
+    "ASP708",
+    "HIS740"
+  ],
+  "link_records": [
+    "LINK         OG  SER A 630                 C20 LF7 A 801     1555   1555  1.45  ",
+    "LINK         OG  SER B 630                 C20 LF7 B 801     1555   1555  1.44  "
+  ],
+  "min_dist_SER630_OG_to_ligand_A": 1.45
+}

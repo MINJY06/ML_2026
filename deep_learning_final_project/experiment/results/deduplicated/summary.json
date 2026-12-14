@@ -1,0 +1,8 @@
+{
+  "input_rows": 2897819,
+  "matched_id_smiles": 2897819,
+  "unique_parents": 2789237,
+  "duplicate_rows": 108567,
+  "processing_errors": 15,
+  "representative_rule": "lexical minimum chembl_id per canonical isomeric parent_smiles"
+}

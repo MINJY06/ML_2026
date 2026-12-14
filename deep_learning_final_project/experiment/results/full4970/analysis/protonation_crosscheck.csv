@@ -1,0 +1,6 @@
+chembl_id,docked_charge,dimorphite_74_charges,dimorphite_range_charges,n_states_range,docked_state_equals_dimorphite_74
+CHEMBL3463330,0,[0],"[0, 1, 2]",4,True
+CHEMBL4990373,1,[1],"[0, 1, 2, 3]",8,True
+CHEMBL4247833,0,[0],"[-1, 0]",2,True
+CHEMBL4983542,1,[1],"[0, 1]",2,True
+CHEMBL1558522,0,[0],[0],1,True

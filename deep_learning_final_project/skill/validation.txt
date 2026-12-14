@@ -1,0 +1,15 @@
+검증 재현
+Python 3.14 이상 환경에서 프로젝트 루트를 작업 디렉터리로 사용한다.
+python -m unittest discover -s experiment/scripts -p "test_*.py" -v
+python experiment/scripts/validate_existing.py
+
+원본 D:/deep_learning/Img2Mol_student_dataset/SMILES.csv는 수정하지 않았다.
+재현용 사본은 experiment/inputs/existing_classroom_SMILES.csv에 보존했다.
+원본 SHA256: b40a4fda21b89d810590629ae754e66cdd257a4a00a05fe82ffc28ae73807aaf
+
+실제 검증 결과
+30행, 서로 다른 원본 SMILES 10종, Murcko scaffold 4종.
+벤젠 골격 21행, 피리딘 골격 3행, 나머지 골격 각 3행.
+이는 수업 예제의 중복 포함 행 수이며 ChEMBL 전체 결과가 아니다.
+8개 단위 테스트는 곁가지 제거, 헤테로원자 구분, 염 조각 처리, 비고리형 분리, 오류 기록, 고리 간 연결부 유지, 입력 순서 및 조각 순서의 일관성을 검사한다.
+invalid SMILES 테스트에서는 의도적으로 RDKit 파싱 경고가 출력된다.

@@ -1,0 +1,24 @@
+{
+  "sklearn": "1.9.1",
+  "seed": 13,
+  "cutoff": -4.0,
+  "esol_train": 1025,
+  "esol_heldout": 103,
+  "heldout_mae": 0.7,
+  "heldout_r2": 0.846,
+  "n_input": 845689,
+  "n_failed": 0,
+  "n_pass": 279407,
+  "n_removed": 566282,
+  "n_pass_borderline": 138297,
+  "n_removed_borderline": 190559,
+  "n_out_of_esol_range": 78177,
+  "pred_logS_quantiles": {
+    "0.01": -7.06,
+    "0.25": -5.31,
+    "0.5": -4.53,
+    "0.75": -3.7,
+    "0.99": -1.54
+  },
+  "elapsed_seconds": 513.7
+}

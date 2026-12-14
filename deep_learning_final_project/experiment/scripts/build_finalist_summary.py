@@ -1,0 +1,29 @@
+"""Collect the per-finalist evidence into experiment/results/finalist_review/summary.csv (final 5 by the primary rule + 1 reserve)."""
+import json
+from pathlib import Path
+import pandas as pd
+R = Path(__file__).resolve().parents[1] / 'results'; A = R / 'full4970/analysis'; O = R / 'finalist_review'; O.mkdir(exist_ok=True)
+sel = json.load(open(A / 'selection_summary.json')); ids = sel['final5'] + sel['reserve']
+sc = pd.read_csv(A / 'scored_all.csv').set_index('chembl_id'); pose = pd.read_csv(A / 'finalist_pose_check.csv').set_index('chembl_id')
+seed = pd.concat([pd.read_csv(f) for f in sorted((A / 'seed_repeat').glob('seed_summary*.csv'))]).drop_duplicates(['chembl_id', 'seed'])
+prot = pd.concat([pd.read_csv(f) for f in sorted(A.glob('protonation_crosscheck*.csv'))]).drop_duplicates('chembl_id').set_index('chembl_id')
+grid = pd.read_csv(A / 'ph_grid_all.csv').set_index('chembl_id')
+ROLE = {  # judgement made AFTER the rule-based selection, from the extra evidence in this table; not part of the selection rule
+ 'CHEMBL4990373': ('priority', '양전하 아민(DPP-4 활성 분자의 94%와 같은 유형), Glu205/206 접촉, ADMET 최대 0.20, ADMET 기준 0.30~0.50 모두 선정. 단 affinity 같은 크기 구간 중간 수준.'),
+ 'CHEMBL4983542': ('priority', '양전하 아민, Glu206/Tyr547/Tyr662 접촉, 중원자 18개. SMILES에 입체 중심 하나가 미지정. hERG 0.37.'),
+ 'CHEMBL3463330': ('additional', 'CNN 2위와 affinity 상위권으로 가장 일관된 점수. 중성이라 알려진 DPP-4 활성 분자의 전형과 다름. AMES 0.38.'),
+ 'CHEMBL36631': ('additional_caution', '가장 강한 affinity와 기준 리간드 접촉 겹침 최고(Jaccard 0.69). 트라이펩타이드 구조로 경구 투여 시 분해 우려, AMES·DILI 둘 다 0.43으로 경계, 중성.'),
+ 'CHEMBL4247833': ('hold', '중원자 13개 소분자, pIC50 8.91은 외삽 가능성. 수산기 달린 고리 케톤으로 음전하 상태를 배제하지 못함(Dimorphite-DL pH 6.4~8.4 범위에서 -1 상태 출현).'),
+ 'CHEMBL1558522': ('reserve', '주 규칙 상위 5개에는 들지 못한 6번째(예비). 중성, 소분자, 접촉 겹침 0.62.'),
+}
+rows = []
+for k in ids:
+    r = sc.loc[k]; p = pose.loc[k]; s = seed[seed.chembl_id == k]; m = s[s.seed != 13]
+    rows.append(dict(chembl_id=k, role=ROLE[k][0], reason=ROLE[k][1], smiles=r.smiles, scaffold=r.scaffold, charge_docked=int(r.charge), heavy_atoms=int(p.n_heavy),
+        cnnscore=round(r.cnn, 3), affinity=round(r.aff, 2), dock_rank_cnn=int(r.dock_rank), pred_pIC50=round(r.pic50, 2), hERG=round(r.hERG, 2), AMES=round(r.AMES, 2), DILI=round(r.DILI, 2), pred_logS=round(r.logS, 2),
+        contact_jaccard_vs_linagliptin=p.jaccard_ref, pose_centroid_to_ref_A=p.centroid_to_ref_A, seed_n=len(s), seed_cnn_min=round(s.cnnscore.min(), 3), seed_cnn_max=round(s.cnnscore.max(), 3),
+        seed_pose_rmsd_max_A=m.rmsd_to_seed13.max(), obabel_states_pH6p4_8p4=int(grid.loc[k, 'n_states']), dimorphite_charges_range=prot.loc[k, 'dimorphite_range_charges'], dimorphite_pH7p4_equals_docked=bool(prot.loc[k, 'docked_state_equals_dimorphite_74'])))
+pd.DataFrame(rows).to_csv(O / 'summary.csv', index=False, encoding='utf-8')
+pd.read_csv(A / 'ph_grid_finalists.csv').query('chembl_id in @ids').to_csv(O / 'ph_grid.csv', index=False)
+pose.loc[ids].reset_index().drop(columns=['smiles'], errors='ignore').to_csv(O / 'pose_check.csv', index=False)
+print(pd.DataFrame(rows).drop(columns=['reason', 'smiles', 'scaffold']).to_string())

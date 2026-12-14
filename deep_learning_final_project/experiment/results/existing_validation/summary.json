@@ -1,0 +1,15 @@
+{
+  "validation_passed": true,
+  "source": "D:\\deep_learning\\기말고사\\experiment\\inputs\\existing_classroom_SMILES.csv",
+  "source_sha256": "b40a4fda21b89d810590629ae754e66cdd257a4a00a05fe82ffc28ae73807aaf",
+  "records": 30,
+  "unique_original_smiles": 10,
+  "unique_scaffolds": 4,
+  "groups": {
+    "c1ccccc1": 21,
+    "c1ccncc1": 3,
+    "O=c1[nH]c(=O)c2[nH]cnc2[nH]1": 3,
+    "O=C1C(CCCc2ccccc2)C(c2ccc(-c3ccccc3)cc2)N1c1ccccc1": 3
+  },
+  "note": "Counts include repeated classroom examples; not ChEMBL results."
+}

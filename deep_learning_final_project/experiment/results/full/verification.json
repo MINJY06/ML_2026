@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "input_records": 2897819,
+  "status_counts": {
+    "acyclic": 25079,
+    "error": 15,
+    "ok": 2872725
+  },
+  "unique_cyclic_scaffolds": 863412,
+  "checks": [
+    "official SHA256",
+    "SQLite quick_check",
+    "input/SQL/CSV row counts",
+    "group membership totals",
+    "noncyclic/error scaffold exclusion",
+    "PNG integrity"
+  ]
+}

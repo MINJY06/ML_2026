@@ -1,0 +1,7 @@
+{
+  "input": 2789237,
+  "rule": "retain nonempty scaffold_id",
+  "cyclic": 2766621,
+  "excluded_acyclic": 22616,
+  "unique_scaffolds": 863412
+}

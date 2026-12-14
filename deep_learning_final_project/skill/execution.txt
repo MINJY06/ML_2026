@@ -1,0 +1,41 @@
+전체 실행 및 검증 명령
+작업 디렉터리: 프로젝트 루트
+Python 버전: 3.14 이상 (실행 검증 환경 3.14.7)
+
+python -m pip install -r requirements.txt
+python -m unittest discover -s experiment/scripts -p "test_*.py" -v
+python experiment/scripts/validate_existing.py
+python experiment/scripts/download_chembl.py
+python experiment/scripts/scaffold_pipeline.py --workers 4
+python experiment/scripts/verify_results.py
+
+다운로드
+공식 버전 고정 ChEMBL 37 chemreps 파일을 받는다. 기본 단일 연결이 느릴 경우 download_chembl.py가 기존 .part 접두부를 보존하고 남은 영역을 최대 8개 HTTP Range 요청으로 내려받는다. 서버의 Content-Range와 최종 공식 SHA256을 검사한다. 중단된 range 파일은 다음 실행에서 이어받는다. 다운로드 도구 두 개를 동시에 실행하지 않는다. 완성된 입력이 있으면 해시를 확인하고 재사용한다.
+
+분류 재실행
+기존 SQLite 결과는 덮어쓰지 않으므로 별도 --output 경로를 지정한다. 전체 실행이 중단되면 불완전한 출력 디렉터리를 완료 결과로 취급하지 않는다. summary.json의 complete=true만으로 끝내지 말고 verify_results.py까지 통과해야 검증 완료이다. 현재 verify_results.py는 기본 full 출력 경로를 검사한다.
+
+검증 기준
+공식 입력 SHA256 일치, 입력 전체 행 수와 SQLite 및 CSV 행 수 일치, 상태별 개수와 summary 일치, 골격별 구성원 수 합계 일치, SQLite quick_check 통과, 그림 파일 무결성 확인.
+검증 결과는 experiment/results/full/verification.json에 저장한다.
+
+보고서 작성 시
+위 명령은 ChEMBL 구조 분류 단계(골격 분석)에 대한 것이며 딥러닝/도킹 분석이 아니다. 도킹 이후 단계는 이 파일 아래쪽을 따른다. ChEMBL 처리 수와 고유 골격 수는 full/summary.json에서 실제 값을 읽는다. existing_validation의 30행/4골격을 전체 결과로 혼동하지 않는다. 그림과 데이터 설명은 scaffold_analysis.txt를 참고한다. 저작자 표시는 chembl_ATTRIBUTION.txt, 라이선스는 chembl_LICENSE.txt를 따른다.
+
+도킹 이후 단계 (후보 4,970개 전수 도킹, 선정, 대조 실험)
+도킹과 이후 분석은 RDKit 2026.03.6 고정 환경에서 실행한다. 다른 RDKit 버전은 같은 seed에서 다른 입체 배좌를 만들어 기준약 검사가 실패했다(RMSD 2.39 Å). 작업 디렉터리는 프로젝트 루트.
+python experiment/scripts/dock_full4970.py            (Docker + GPU, 재시작 가능, 약 7시간, 결과 full4970/results.csv)
+python experiment/scripts/rerun119_gpu.py             (이전 CPU 성공분의 GPU 재도킹과 병합)
+python experiment/scripts/ph_grid_all.py              (pH 6.4~8.4 대표 상태 점검)
+python experiment/scripts/final_selection.py          (Pareto, 선정, ADMET 기준 민감도)
+python experiment/scripts/finalist_poses.py           (최종 후보 자세와 구조 그림)
+python experiment/scripts/finalist_seeds.py           (seed 반복 도킹)
+python experiment/scripts/finalist_checks.py          (Dimorphite-DL 상태 비교, 크기별 순위, 리간드 효율)
+python experiment/scripts/enrich_fetch_actives.py     (ChEMBL DPP-4 활성 내려받기)
+python experiment/scripts/enrich_select.py            (활성 100개와 물성을 맞춘 decoy 500개 선정)
+python experiment/scripts/enrich_dock.py              (대조 실험 도킹)
+python experiment/scripts/enrich_analyze.py           (AUC, 부트스트랩 신뢰구간)
+python experiment/scripts/enrich_diagnose.py          (전하, pIC50 구간, 접촉 잔기 진단)
+python experiment/scripts/build_finalist_summary.py   (finalist_review/summary.csv)
+python experiment/scripts/report_plots.py             (보고서 그림 3개)
+python experiment/scripts/verify_report_numbers.py    (보고서 숫자와 파일 일치 검사)

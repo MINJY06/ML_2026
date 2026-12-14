@@ -1,0 +1,12 @@
+{
+  "backend": "gpu",
+  "ph_smiles": "CC#CCn1c(nc2c1c(=O)n(Cc1nc(C)c3c(n1)cccc3)c(=O)n2C)N1CCC[C@H](C1)[NH3+]",
+  "charge": 1,
+  "rmsd": 1.5263711356397849,
+  "cnnscore": 0.8855584264,
+  "affinity": -9.30868,
+  "cpu_rmsd": 1.5263711356397849,
+  "cpu_cnnscore": 0.8854865432,
+  "cpu_affinity": -9.30868,
+  "gate": true
+}

@@ -1,0 +1,53 @@
+{
+ "n_active": 94,
+ "n_decoy": 485,
+ "failed": {
+  "label1_prep_failed": 6,
+  "label0_prep_failed": 14,
+  "label0_dock_failed": 1
+ },
+ "CNNscore": {
+  "auc": 0.557,
+  "ci": [
+   0.488,
+   0.628
+  ],
+  "top10_actives": 21,
+  "top10_n": 57,
+  "EF10": 2.27,
+  "pair_win": 0.529,
+  "pairs": 456
+ },
+ "affinity (낮을수록 강함, 부호 반전)": {
+  "auc": 0.568,
+  "ci": [
+   0.505,
+   0.628
+  ],
+  "top10_actives": 13,
+  "top10_n": 57,
+  "EF10": 1.4,
+  "pair_win": 0.575,
+  "pairs": 456
+ },
+ "중원자 수 (크기만, 대조)": {
+  "auc": 0.501,
+  "ci": [
+   0.439,
+   0.564
+  ],
+  "top10_actives": 9,
+  "top10_n": 57,
+  "EF10": 0.97
+ },
+ "무작위 점수 (대조)": {
+  "auc": 0.562,
+  "ci": [
+   0.5,
+   0.628
+  ],
+  "top10_actives": 14,
+  "top10_n": 57,
+  "EF10": 1.51
+ }
+}

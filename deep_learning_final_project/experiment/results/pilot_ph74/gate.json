@@ -1,0 +1,13 @@
+{
+  "openbabel": "3.1.0",
+  "rdkit": "2026.03.6",
+  "baseline_charge": 0,
+  "baseline_rmsd": 1.4832111354374722,
+  "ph": 7.4,
+  "ph_smiles": "CC#CCn1c(nc2c1c(=O)n(Cc1nc(C)c3c(n1)cccc3)c(=O)n2C)N1CCC[C@H](C1)[NH3+]",
+  "charge": 1,
+  "rmsd": 1.5263711356397849,
+  "cnnscore": 0.8854865432,
+  "affinity": -9.30868,
+  "gate": true
+}

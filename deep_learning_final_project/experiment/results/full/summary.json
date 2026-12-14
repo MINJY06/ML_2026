@@ -1,0 +1,32 @@
+{
+  "complete": true,
+  "scope": "full_chemreps_file",
+  "limit": 0,
+  "source_url": "https://ftp.ebi.ac.uk/pub/databases/chembl/ChEMBLdb/releases/chembl_37/chembl_37_chemreps.txt.gz",
+  "chembl_version": 37,
+  "source_sha256": "ea6181ce8dc7af41974e35b92e1febb0c9dcbe2c62f7ccc4a5d983ac19f696e7",
+  "expected_sha256": "ea6181ce8dc7af41974e35b92e1febb0c9dcbe2c62f7ccc4a5d983ac19f696e7",
+  "started_utc": "2026-11-18T08:33:37.544025+00:00",
+  "finished_utc": "2026-11-18T09:03:04.391788+00:00",
+  "elapsed_seconds": 1766.94,
+  "python_version": "3.14.7",
+  "rdkit_version": "2026.03.6",
+  "workers": 4,
+  "total_records": 2897819,
+  "status_counts": {
+    "ok": 2872725,
+    "acyclic": 25079,
+    "error": 15
+  },
+  "unique_cyclic_scaffolds": 863412,
+  "multiple_fragment_records": 120713,
+  "unique_parent_structures": 2789237,
+  "rules": {
+    "scaffold": "RDKit Bemis-Murcko; atom and bond types retained; scaffold stereochemistry ignored",
+    "fragment_selection": "Prefer carbon-containing fragment; then most heavy atoms; then lexicographically greatest canonical isomeric SMILES",
+    "standardization": "RDKit parsing/sanitization only; no tautomer canonicalization or charge neutralization",
+    "acyclic": "Stored separately with NULL scaffold, not counted as one shared scaffold",
+    "duplicates": "ChEMBL IDs retained; identical parent structures are not deduplicated in group counts",
+    "example": "Lowest lexical ChEMBL ID per group; illustrative only, not a screening recommendation"
+  }
+}

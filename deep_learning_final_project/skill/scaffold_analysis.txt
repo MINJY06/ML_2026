@@ -1,0 +1,44 @@
+목적
+ChEMBL 37 chemreps 전체 파일에 포함된 구조를 RDKit Bemis–Murcko scaffold별로 분류한다. 이 단계는 구조 탐색 범위를 파악하는 전처리이며 딥러닝 예측, 도킹, 약효 평가가 아니다. 최종 보고서는 아직 작성하지 않는다. 최종 보고서 작성 모델은 과제 지시에 따라 Solar Pro 4여야 한다.
+
+실행
+프로젝트 루트에서 다음 명령을 실행한다.
+python -m pip install -r requirements.txt
+python -m unittest discover -s experiment/scripts -p test_*.py -v
+python experiment/scripts/scaffold_pipeline.py --workers 4
+
+기존 결과는 덮어쓰지 않는다. 재실행 시 --output experiment/results/reproduction 등 새 출력 경로를 지정한다.
+--limit 1000 --output experiment/results/smoke 옵션은 최초 1000개만 처리하는 검증용이다. 전체 결과로 해석하지 않는다.
+
+입력
+experiment/inputs/chembl_37_chemreps.txt.gz
+공식 EBI의 버전 고정 URL에서 내려받고 SHA256을 검증한다. 버전별 구조 제공 범위가 다르므로 공지에 나온 약 200만~292만 개라는 숫자를 결과로 복사하지 않는다. 실제 처리 개수는 summary.json에서 읽는다. chemreps에 구조가 제공된 레코드만 대상이며 ChEMBL의 모든 엔터티를 포괄한다는 뜻은 아니다.
+
+분류 규칙
+1. RDKit으로 SMILES를 파싱하고 sanitize한다.
+2. 여러 분리 조각이 있으면 탄소 포함 여부, heavy atom 수, canonical isomeric SMILES의 사전순으로 우선순위를 정해 하나를 선택한다. 이 휴리스틱이 모든 다성분 화합물의 생물학적 주성분을 보장하지는 않는다. 원본 SMILES와 multiple_fragments 값을 보존한다.
+3. tautomer 통일이나 전하 중성화는 하지 않는다. 이 선택에 따라 동등하게 취급할 수 있는 구조도 다른 그룹에 남을 수 있다.
+4. Murcko scaffold를 추출하고 canonical SMILES로 변환한다. 원자 종류와 결합 유형은 유지하고 scaffold 입체화학은 무시한다. Generic scaffold는 사용하지 않는다.
+5. scaffold SMILES의 SHA256을 안정적인 그룹 ID로 사용한다.
+6. 비고리형은 status=acyclic, scaffold=NULL로 기록한다. 이들을 동일 골격 하나로 집계하지 않는다.
+7. 파싱/처리 실패는 status=error로 기록하고 failed_structures.csv에 남긴다. 실패를 비고리형이나 약효 부족으로 해석하지 않는다.
+8. ChEMBL ID 단위로 집계한다. 같은 parent 구조를 가진 여러 ID는 유지하므로 그룹 크기가 고유 분자 구조 수와 같지는 않다.
+
+출력: experiment/results/full/
+summary.json: 완료 여부, 전체/샘플 범위, 버전, 입력 해시, 시간, 처리 수, 상태별 수, 고유 골격 수, 전처리 규칙.
+scaffolds.sqlite: molecules 테이블은 화합물별 결과, scaffolds 테이블은 골격별 집계.
+molecule_scaffolds.csv: chembl_id, original_smiles, parent_smiles, scaffold_id, scaffold_smiles, status, multiple_fragments, error.
+scaffold_groups.csv: scaffold_id, scaffold_smiles, molecule_count, example_chembl_id. 개수 내림차순. example은 사전순 첫 ID일 뿐 약물 후보 대표 선정이 아니다.
+failed_structures.csv: 실패 ID, 원본 구조, 오류.
+top20_scaffold_structures.png: 빈도가 높은 골격 20개의 구조와 레코드 수.
+top20_scaffold_counts.png: 상위 20개 골격의 레코드 수.
+scaffold_size_distribution.png: 그룹 크기 구간별 고유 scaffold 수.
+
+해석 및 보고서 재현
+summary.json이 존재하고 complete=true인지 먼저 확인한다. 샘플 검증 결과와 전체 결과를 혼동하지 않는다. 골격 크기 합계는 status=ok의 레코드 수와 같아야 한다. ok+acyclic+error는 전체 처리 수와 같아야 한다.
+그림은 코드가 실제 SQLite 결과에서 matplotlib/RDKit으로 생성한다. 숫자와 그림을 임의로 만들지 않는다. 같은 scaffold는 같은 약효/독성을 뜻하지 않는다. 전체 구조 분류를 도킹 또는 딥러닝 실험 완료로 표현하지 않는다.
+후속 스크리닝에서는 여러 scaffold에서 다양한 곁가지/물성을 가진 물질을 선택하고, 실제 예측 결과로 좁혀간다. 이 단계는 아직 수행하지 않았다.
+최종 보고서는 Solar Pro 4로 생성하며 본문 11pt, 최대 20쪽을 지킨다. 문체 수정은 이 skill 지침을 수정한 뒤 재생성한다.
+
+저장소 주의
+입력 압축 파일, 대용량 CSV/SQLite는 일반 GitHub 파일 크기 제한을 초과할 수 있다. .gitignore는 이를 제외한다. 전체 결과는 로컬에 보존하고, 제출 시 교수님이 실제 결과에 접근할 수 있도록 외부 배포/Git LFS 등 접근 가능한 저장 방식과 링크를 별도로 마련해야 한다. .gitignore로 제외하는 것만으로 제출이 완료되는 것은 아니다. 현재 GitHub 업로드는 수행하지 않는다.

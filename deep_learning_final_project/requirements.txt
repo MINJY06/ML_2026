@@ -1,0 +1,15 @@
+# Tested with Python 3.14.7 (pipeline) / 3.12 (analysis and figures); executor.map buffersize requires Python >= 3.14
+# Docking-stage scripts MUST use rdkit 2026.3.6 (other versions change the seed-13 conformer and fail the reference-drug gate).
+rdkit==2026.3.6
+matplotlib==3.11.2
+numpy==2.5.4
+pandas==3.1.2
+scikit-learn==1.9.1
+scipy==1.18.1
+joblib==1.6.0
+requests
+openbabel-wheel==3.1.1.23
+dimorphite_dl==2.1.0
+# ADMET predictions (predict_pass4a.py) used the pretrained admet-ai package (https://doi.org/10.1093/bioinformatics/btae416);
+# install it separately only to regenerate experiment/results/screen/pass4a_models/admet.csv.
+# GNINA runs in Docker: gnina/gnina:v1.3.3
