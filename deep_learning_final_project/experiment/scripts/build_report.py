@@ -102,7 +102,24 @@ def col_widths(rows):
     m = [max(min(text_len(re.sub(r'\*\*', '', r[i])), 45) for r in rows) for i in range(n)]
     m = [max(x, 6) for x in m]
     tot = sum(m)
-    return [BODY_W * x / tot for x in m]
+    w = [BODY_W * x / tot for x in m]
+    # 가장 긴 낱말이 줄바꿈으로 끊기지 않는 최소 폭(cm)을 보장하고 나머지를 다른 열에서 덜어 낸다
+    need = [max(text_len(tok) for r in rows for tok in re.sub(r'\*\*', '', r[i]).split() or ['']) * 0.19 + 0.5 for i in range(n)]
+    for _ in range(n):
+        short = [i for i in range(n) if w[i] < need[i]]
+        if not short:
+            break
+        give = sum(need[i] - w[i] for i in short)
+        rest = [i for i in range(n) if i not in short and w[i] > need[i]]
+        room = sum(w[i] - need[i] for i in rest)
+        if room <= 0:
+            break
+        f = min(1.0, give / room)
+        for i in rest:
+            w[i] -= (w[i] - need[i]) * f
+        for i in short:
+            w[i] = need[i] if give <= room else w[i] + (need[i] - w[i]) * room / give
+    return w
 
 
 def add_table(doc, rows):
