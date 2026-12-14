@@ -150,6 +150,9 @@ def build(src, out):
     st.element.rPr.rFonts.set(qn('w:eastAsia'), FONT)
 
     raw = src.read_text(encoding='utf-8')
+    if '【작성' in raw:
+        n = raw.count('【작성')
+        raise SystemExit(f'양식의 빈칸 【작성…】이 {n}곳 남아 있다. 모두 내용으로 바꾼 뒤 다시 실행한다.')
     bad = [m for m in OLD_MARKERS if m in raw]
     if bad:
         raise SystemExit(f'옛 93개 후보 결과의 표현이 들어 있다: {bad}. 지우고 다시 실행한다.')
