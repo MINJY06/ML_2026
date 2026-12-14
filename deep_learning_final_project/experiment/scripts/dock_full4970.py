@@ -2,7 +2,8 @@
 
 - prep(): original pilot_ph74.prep, unchanged.
 - dock(): same GNINA command as pilot_ph74.dock; only difference is GPU (--gpus all, no --no_gpu).
-- Already-successful candidates (pilot + main100) are reused, not recomputed.
+- Already-successful candidates from earlier runs (pilot_ph74/pilot.csv, and the first 100-candidate run if its folder is present) are reused, not recomputed.
+  The committed results.csv already contains the merged outcome; without those folders a fresh run simply re-docks them.
 - Prep failures from earlier runs keep their original reason.
 - Results are saved per candidate; rerunning resumes from the last completed one.
 """
@@ -14,7 +15,7 @@ import pilot_ph74 as p
 from rdkit import Chem
 
 ROOT = p.root
-SCREEN, PILOT, MAIN100, OUT = ROOT / 'screen', ROOT / 'pilot_ph74', ROOT / 'archive_superseded_93candidates' / 'main100_ph74', ROOT / 'full4970'
+SCREEN, PILOT, MAIN100, OUT = ROOT / 'screen', ROOT / 'pilot_ph74', ROOT / 'main100_ph74', ROOT / 'full4970'  # main100_ph74 (first 100-candidate run) is optional and not committed
 USE_GPU = True
 
 
@@ -71,6 +72,7 @@ def prior():
     """Earlier outcomes: ok rows from pilot/main100 (reusable) and main100 failures (kept as-is)."""
     ok, failed = {}, {}
     for name, d, f in (('pilot', PILOT, 'pilot.csv'), ('main100', MAIN100, 'results.csv')):
+        if not (d / f).exists(): continue
         for r in rows(d / f):
             k = r['chembl_id']
             if r['status'] == 'ok':

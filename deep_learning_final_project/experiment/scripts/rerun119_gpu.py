@@ -1,5 +1,5 @@
 """Re-dock the 112 previously CPU-docked candidates on GPU using the SAME input SDF; reconfirm the 7 prep failures.
-CPU originals are untouched (pilot_ph74/, archive_superseded_93candidates/main100_ph74/, full4970/ CPU rows are kept as cpu_* columns later)."""
+CPU originals are untouched (pilot_ph74/, main100_ph74/ (not committed), full4970/ CPU rows are kept as cpu_* columns later)."""
 import csv, shutil, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))

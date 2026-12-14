@@ -8,7 +8,7 @@ description: 제2형 당뇨병 경구용 DPP-4 억제 후보 프로젝트의 근
 1. 저장소 루트 기준 상대경로를 사용한다. 여기서 루트는 `deep_learning_final_project/` 폴더이다(ML_2026 저장소의 하위 폴더). 이 파일은 **보고서 본문이 아니라 보고서 작성 지침**이다. 대화나 사용자의 PC 절대경로에 의존하지 않는다. `references/수업근거와_실행가이드.md`는 수업·녹취 위치와 초기 계획, `references/DPP4_설계안.md`는 학습용 설계, `references/scaffold_results.txt`는 초기 전처리 기록이다. 계획서의 ‘앞으로 할 일’과 가상 후보 예시를 최신 실적으로 옮기지 않는다.
 2. 아래 표의 실제 파일을 읽고 단계별 분모·분자·실패 수를 재계산한 뒤 서술한다. 이 지침의 숫자는 **대조용 스냅샷**이지 누락 파일을 대신하는 데이터가 아니다. Git에서 제외된 대형 파일은 자료 제공 경로/체크섬 또는 재생성 절차를 확인한다. 파일이 없거나 ID·집계가 다르면 해당 결과를 쓰지 말고 누락 파일·불일치 수치를 반환한다.
 3. 근거 우선순위: 실제 계산 파일과 실행 코드 → 실험 구조·원 논문·공식 DB → 수업 예시 → 설계안. 특히 `experiment/filter_design.md`의 4A5S/N7F, `extract_pocket.py` 기본 3W2T/LF7은 이번 재도킹 구조가 아니다. 초기 설계의 PyTorch 용해도 모델이나 기준약 4종 도킹 계획도 실적이 아니다.
-4. **최신 실적(이전 계획과 옛 93개 결과보다 우선).** 옛 파일럿 100개·93개·4종 사후 검토(CHEMBL5788958 등)는 폐기되어 `experiment/results/archive_superseded_93candidates/`에 있다. 그 결론, ID, 분모(93, 100)를 보고서에 쓰지 않는다.
+4. **최신 실적(이전 계획과 옛 93개 결과보다 우선).** 옛 파일럿 100개·93개·4종 사후 검토(CHEMBL5788958 등)는 폐기되어 이 저장소에 없다. 그 결론, ID, 분모(93, 100)를 보고서에 쓰지 않는다.
    - **도킹 대상:** 경구 우선군 **4,970개 전수**(`experiment/results/full4970/selection.csv`). 임의 상위 N 선택이 아니다. 조건은 5절의 `joint_predictions.csv`에서 `pass_joint=True` 그리고 HIA_Hou ≥ 0.5, Bioavailability_Ma ≥ 0.5, CYP3A4_Veith ≤ 0.5.
    - **도킹 결과:** `full4970/results.csv` 4,970행 = 성공 4,658 + 준비 실패 297 + 도킹 후 읽기 실패 15. 읽기 실패 15개는 GNINA가 정상 종료했고 RDKit이 설폭사이드 표기(`[S+][O-]`)를 거부한 것이라 `full4970/dock_failed_recovered.csv`에서 최고 CNN 자세로 복구했다. 그래서 **점수가 있는 후보는 4,673개**(분모)이다. 준비 실패 297개는 점수가 없고(0이 아님) 비교에서 제외한다. 사유는 `reason` 열: Open Babel pH SMILES를 RDKit이 거부(NoneType) 229, 3D 임베딩 실패 55, MMFF 실패 9, 부모/입체 변화 4.
    - **도킹 설정:** `scripts/dock_full4970.py`. GNINA Docker v1.3.3, GPU(RTX 4060), seed 13, 2RGU 결정 리간드 기준 autobox_add 4, exhaustiveness 8, 최대 9자세. 3D 입력 준비는 원래의 `scripts/pilot_ph74.py`의 `prep`(Open Babel pH 7.4)을 그대로 사용. **RDKit 2026.03.6 고정**(최신 RDKit은 같은 seed에서 다른 입체 배좌를 만들어 기준약 검사가 RMSD 2.39 Å로 실패했다). 기준약 검사 `full4970/gate_gpu.json`: RMSD 1.526 Å(< 2 Å), CPU 값과 일치. 이전 CPU 성공 112개를 같은 입력으로 GPU 재도킹해 CNNscore 차이 ≤ 0.0004, affinity 동일을 확인(`full4970/gpu_rerun_119/`). 점수가 있는 4,673행의 `backend`는 모두 gpu이고 CPU 값은 `cpu_cnnscore`, `cpu_affinity` 열에 남겼다.
@@ -112,7 +112,7 @@ logS = log10(S in mol/L). −4 = 0.1 mmol/L. 직접 참조는 W13 예시 보고�
 
 - W13 수업 예시(EGFR/1M17: 512→453→442→121)는 전처리와 예측·오차 설명의 형식 참고용. 그 결과나 실습 표본 추출 규칙을 DPP-4 실적으로 섞지 않는다. 녹취·배점·제출 체크리스트는 첨부 가이드 참고. 모델 다양성 30/가독성 30/스킬 재현성 20/추가 20. 모델 설명은 알고리즘 장황한 설명보다 ‘입력 → 출력 → 선택 이유 → 판단의 한계’로 쓴다.
 - `experiment/`는 근거, `skill/`은 지침, `report/`는 최종 파일. 정식 작성 모델은 Solar Pro 4. 본문 11pt, 최대 20쪽, 5~7쪽 권장. 사람이 Word 문구를 고치지 말고 스킬 수정 후 새 세션에서 재생한다. 수치에는 파일·열·분모, 외부 사실에는 개별 URL/DOI. 대표 구조에는 ID. matplotlib 그림은 `experiment/scripts/report_plots.py`로 원자료에서 재생성: (1) 순차 필터와 병렬 평가의 선별 흐름(`screening_counts.png`), (2) 후보 도킹 산점도와 활성 대 decoy ROC 대조(`docking_scatter.png`), (3) 최종 후보 구조(`finalist_review/structures.png`). 표·그림에서 똑같은 수를 불필요하게 반복하지 않는다.
-- 새 clone + 새 Solar 세션에서 숫자·ID·근거 일치를 확인한다. `AI 검증로그 양식_코딩에이전트용.hwpx`에는 실제 사용 도구·프롬프트·파일 및 직접 검산한 사례를 기록. API 키·토큰 금지. **이 스킬을 작성한 것은 Solar 보고서 생성이나 교수님의 재생 시험에 성공했다는 뜻이 아니다.**
+- 새 clone + 새 Solar 세션에서 숫자·ID·근거 일치를 확인한다. 수업에서 제공한 AI 검증 로그 양식(hwpx, 이 저장소에는 포함하지 않음)에는 실제 사용 도구·프롬프트·파일 및 직접 검산한 사례를 기록. API 키·토큰 금지. **이 스킬을 작성한 것은 Solar 보고서 생성이나 교수님의 재생 시험에 성공했다는 뜻이 아니다.**
 
 ## 8. 보고서 편집 규칙 및 출력 검수
 

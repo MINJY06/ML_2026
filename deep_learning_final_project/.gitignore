@@ -42,8 +42,5 @@ experiment/results/enrichment_dpp4/*_in.sdf
 experiment/results/enrichment_dpp4/*_poses.sdf
 experiment/results/enrichment_dpp4/*.log
 !experiment/results/enrichment_dpp4/run.log
-experiment/results/archive_superseded_93candidates/main100_ph74/*_in.sdf
-experiment/results/archive_superseded_93candidates/main100_ph74/*_poses.sdf
-experiment/results/archive_superseded_93candidates/main100_ph74/*.log
 experiment/results/full4970/analysis/seed_repeat/*_poses.sdf
 experiment/results/full4970/analysis/seed_repeat/*.log

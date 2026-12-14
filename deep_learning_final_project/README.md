@@ -8,7 +8,7 @@
 1. 먼저 `skill/dpp4-screening-report/SKILL.md`를 끝까지 읽는다. 이것이 보고서 작성 지침이다.
 2. `python experiment/scripts/verify_report_numbers.py`를 실행해 주요 숫자가 파일과 일치하는지 확인한다. 실행할 수 없으면 SKILL.md의 근거 파일을 직접 열어 확인한다.
 3. 지침의 숫자는 대조용이다. 파일과 다르면 파일 값을 쓰고 불일치를 기록한다.
-4. `experiment/results/archive_superseded_93candidates/`는 폐기된 이전 결과다. 보고서에 쓰지 않는다.
+4. 이 프로젝트의 이전 단계(파일럿 100개, 93개 도킹)의 결과와 그 사후 검토 후보는 폐기했고 이 저장소에 없다. 그 후보 ID나 분모(93, 100)를 보고서에 쓰지 않는다.
 
 ## 한눈에 보는 결과
 

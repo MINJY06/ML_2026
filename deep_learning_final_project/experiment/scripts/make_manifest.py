@@ -27,7 +27,7 @@ for rel, how in EXCLUDED.items():
     else:
         lines.append(f'| `{rel}` | 파일 없음 | - | {how} |')
 lines += ['', '## 후보별 도킹 파일', '',
-          '`experiment/results/full4970/`의 후보별 `*_in.sdf`, `*_poses.sdf`, `*.log`(약 14,000개)는 커밋하지 않았다. 최종 5개와 예비 1개의 자세 파일은 커밋했다. 나머지는 `experiment/scripts/dock_full4970.py`로 재생성한다(Docker와 GPU 필요, 약 7시간). 점수는 `results.csv`에 있다.', '',
+          '`experiment/results/full4970/`의 후보별 `*_in.sdf`, `*_poses.sdf`, `*.log`(약 14,000개)는 커밋하지 않았다. 최종 5개와 예비 1개의 자세 파일은 커밋했다. 나머지는 `experiment/scripts/dock_full4970.py`로 재생성한다(Docker와 GPU 필요, 약 7시간). 점수는 `results.csv`에 있다. 이전 단계의 첫 100개 도킹 폴더(`main100_ph74/`)는 폐기해서 저장소에 없다. 그 성공 결과는 이미 `results.csv`에 합쳐져 있고, 처음부터 다시 돌리면 해당 후보는 새로 도킹된다.', '',
           '## 검증', '', '```', 'python experiment/scripts/verify_report_numbers.py', '```', '보고서 숫자의 근거 파일 일치를 검사한다.']
 (ROOT / 'DATA_MANIFEST.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
 print('DATA_MANIFEST.md written')
