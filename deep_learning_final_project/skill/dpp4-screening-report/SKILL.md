@@ -1,10 +1,16 @@
 ---
 name: dpp4-screening-report
-description: 제2형 당뇨병 경구용 DPP-4 억제 후보 프로젝트의 근거 감사 및 Solar Pro 4 보고서 재생에 사용한다. 실제 계산과 선별 근거, 문헌 및 미실행 단계를 구분한다.
+description: DPP-4 억제 후보 스크리닝 보고서를 작성하라는 요청을 받으면 이 스킬을 읽고 바로 실행한다. report/report_template.md를 report/report.md로 복사해 빈칸을 채우고 experiment/scripts/build_report.py로 report/report.docx를 만든다. 실제 계산과 선별 근거, 문헌 및 미실행 단계를 구분한다.
 ---
 
 # 사용 순서와 중단 조건
 
+> **이 스킬이 불리면 사용자의 추가 지시 없이 아래 순서를 그대로 실행한다.**
+> 1. `report/report_template.md`를 `report/report.md`로 복사한다.
+> 2. 이 문서의 1~8절과 근거 파일(`experiment/results/`)을 읽고 `report.md`의 `【작성: …】` 빈칸을 모두 채운다.
+> 3. `python experiment/scripts/build_report.py`를 실행해 `report/report.docx`를 만든다. 오류가 나면 `report.md`를 고쳐 다시 실행한다.
+> 4. 쪽수(목표 5~7쪽, 최대 20쪽)와 빈칸 잔존 여부를 확인하고, 만든 파일 경로와 쪽수를 사용자에게 알린다.
+>
 > **반드시 지킬 것(어기면 보고서가 쓸모없어진다).**
 > 0. **먼저 `report/report_template.md`를 `report/report.md`로 복사한다.** 양식에 절 제목, 표의 열 이름, 그림 줄이 이미 들어 있다. `【작성: …】`로 표시된 빈칸만 내용으로 바꾸고, 절 순서·표 머리글·그림 줄은 지우거나 옮기지 않는다. 빈칸이 하나라도 남으면 변환이 오류로 멈춘다.
 > 1. 보고서는 `report/report.md`에 마크다운으로 쓰고, 마지막에 `python experiment/scripts/build_report.py`를 실행해 `report/report.docx`를 만든다. **python-docx나 다른 코드로 docx를 직접 만들지 않는다.** 표 서식과 그림 삽입은 이 스크립트만 한다.
