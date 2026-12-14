@@ -136,7 +136,7 @@ logS = log10(S in mol/L). −4 = 0.1 mmol/L. 기준은 수업 예시 보고서(�
   - `experiment/results/report_figures/structure_2rgu.png` (참조 구조 2RGU와 리나글립틴, 포켓 잔기)
   - `experiment/results/report_figures/screening_counts.png` (선별 깔때기 그림)
   - `experiment/results/redock_2rgu/overlay.png` (재도킹 1위 자세와 결정 자세의 겹침)
-  - `experiment/results/full4970/analysis/all_docked_overview.png` (도킹한 4,673개 전체의 분포와 기준선: 위쪽 세 패널은 도킹 점수와 예측 활성, 아래쪽 세 패널은 hERG·AMES·DILI 점수 히스토그램에 ADMET 0.40·0.45·0.50 기준선을 그은 것. 전체 후보가 기준선 대비 어디에 놓이는지 보여 주며, ADMET 0.45가 분석자가 정한 값이어서 목록이 이 값에 민감하다는 한계 문장 바로 옆에 둔다. 그림 제목의 후보 수 4,673과 파레토 34개를 본문 수치와 맞춘다.)
+  - `experiment/results/full4970/analysis/all_docked_overview.png` (도킹한 4,673개 전체의 분포와 기준선: 위쪽 세 패널은 도킹 점수와 예측 활성, 아래쪽 세 패널은 hERG·AMES·DILI 점수 히스토그램에 ADMET 0.40·0.45·0.50 기준선을 그은 것. 전체 후보가 기준선 대비 어디에 놓이는지 보여 주며, 5절에서 파레토 전선 34개에 ADMET 0.45 컷을 적용해 후보를 고르는 규칙을 설명한 문단 바로 뒤, 최종 후보 표 앞에 둔다. 4절의 `docking_scatter.png`와 같은 산점도가 중복되므로 4절에는 넣지 않고, 본문 폭에 맞추되 높이는 쪽의 4분의 1 이하로 줄인다. 그림 제목의 후보 수 4,673과 파레토 34개를 본문 수치와 맞춘다.)
   - `experiment/results/report_figures/docking_scatter.png` (후보 산점도와 대조 실험 ROC)
   - `experiment/results/finalist_review/structures.png` (최종 후보 구조)
 - ADMET 주의 건수의 열 이름을 검산한다. `experiment/results/screen/pass4a_models/joint_predictions.csv`의 `pass_joint=True` 5,740개에서 `HIA_Hou < 0.5` 616개, `Bioavailability_Ma < 0.5` 514개, `CYP3A4_Veith > 0.5` 112개, 하나 이상 해당하는 고유 ID 770개다. 이 숫자를 hERG·AMES·DILI로 표기하지 않는다.
