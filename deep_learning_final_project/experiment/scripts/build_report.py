@@ -27,6 +27,15 @@ PAGE_W, MARGIN = 21.0, 2.5            # A4 폭, 좌우 여백(cm) -> 본문 폭 
 BODY_W = PAGE_W - 2 * MARGIN
 NAVY, LIGHT = '1F3864', 'DCE6F1'
 MAX_FIG_H = 9.0                       # 그림 최대 높이(cm)
+ALLOWED_FIGS = {                      # 보고서에 쓸 수 있는 그림은 이 여섯 개뿐이다
+    'experiment/results/report_figures/structure_2rgu.png',
+    'experiment/results/report_figures/screening_counts.png',
+    'experiment/results/redock_2rgu/overlay.png',
+    'experiment/results/full4970/analysis/all_docked_overview.png',
+    'experiment/results/report_figures/docking_scatter.png',
+    'experiment/results/finalist_review/structures.png',
+}
+OLD_MARKERS = ['CHEMBL5788958', 'CHEMBL5958083', 'CHEMBL4466328', 'CHEMBL5361167', '93개', '100개 중', 'pilot_ph74/main100']
 
 
 def set_font(run, size=11, bold=None, color=None, italic=None):
@@ -140,7 +149,11 @@ def build(src, out):
     st = doc.styles['Normal']; st.font.name = FONT; st.font.size = Pt(11)
     st.element.rPr.rFonts.set(qn('w:eastAsia'), FONT)
 
-    lines = src.read_text(encoding='utf-8').split('\n')
+    raw = src.read_text(encoding='utf-8')
+    bad = [m for m in OLD_MARKERS if m in raw]
+    if bad:
+        raise SystemExit(f'옛 93개 후보 결과의 표현이 들어 있다: {bad}. 지우고 다시 실행한다.')
+    lines = raw.split('\n')
     i, pending_cap, n_tab, n_fig = 0, None, 0, 0
     while i < len(lines):
         ln = lines[i].rstrip()
@@ -170,6 +183,8 @@ def build(src, out):
         m = re.match(r'!\[(.*?)\]\((.+?)\)', ln.strip())
         if m:
             cap, path = m.group(1), ROOT / m.group(2)
+            if m.group(2).replace('\\', '/') not in ALLOWED_FIGS:
+                raise SystemExit(f'허용되지 않은 그림: {m.group(2)}. 허용 목록: {sorted(ALLOWED_FIGS)}. 그림을 새로 그리지 않는다.')
             if not path.exists():
                 raise SystemExit(f'그림 파일이 없다: {path}')
             n_fig += 1
