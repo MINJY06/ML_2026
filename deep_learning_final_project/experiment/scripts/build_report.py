@@ -102,10 +102,10 @@ def col_widths(rows, fs=10.5):
     tot = sum(m)
     w = [BODY_W * x / tot for x in m]
     # 가장 긴 낱말이 줄바꿈으로 끊기지 않는 최소 폭(cm)을 보장하고 나머지를 다른 열에서 덜어 낸다
-    char, pad = 0.0262 * fs, (0.45 if fs > 10 else 0.25)   # 영문 한 글자 폭과 칸 안쪽 여백(cm)
-    need = [min(max(text_len(tok) for r in rows for tok in re.sub(r'\*\*', '', r[i]).split() or ['']) * char + pad, 3.4) for i in range(n)]
+    char, pad = 0.0222 * fs, (0.45 if fs > 10 else 0.25)   # 영문 한 글자 폭과 칸 안쪽 여백(cm)
+    need = [min(max(text_len(tok) for r in rows for tok in re.sub(r'\*\*', '', r[i]).split() or ['']) * char + pad, 3.0) for i in range(n)]
     widest = max(range(n), key=lambda i: m[i])   # 문장이 들어가는 가장 긴 열은 긴 낱말도 줄바꿈해도 되므로 최소 폭을 낮춘다
-    need[widest] = min(need[widest], 2.0)
+    need[widest] = 4.0 if n >= 7 else min(need[widest], 2.0)   # 이유가 들어가는 긴 열은 열이 많은 표에서도 4 cm 이상 확보
     for _ in range(n):
         short = [i for i in range(n) if w[i] < need[i]]
         if not short:
