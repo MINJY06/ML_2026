@@ -7,6 +7,7 @@ import matplotlib.pyplot as plt
 from sklearn.metrics import roc_curve, roc_auc_score
 from rdkit import Chem, RDLogger
 from rdkit.Chem import Draw
+from rdkit.Chem.Scaffolds import MurckoScaffold
 RDLogger.DisableLog('rdApp.*')
 R = Path(__file__).resolve().parents[1] / 'results'; A = R / 'full4970/analysis_v1_ruleA'; F = R / 'report_figures'; F.mkdir(exist_ok=True)
 sel = json.load(open(A / 'selection_summary.json')); fin = pd.read_csv(R / 'finalist_review/summary.csv').set_index('chembl_id')
@@ -63,8 +64,13 @@ fig.tight_layout(); fig.savefig(F / 'docking_scatter.png', dpi=200); plt.close(f
 
 # ---- Figure 3: final 5 + reserve ----
 order = ids + reserve; mols = [Chem.MolFromSmiles(fin.loc[k, 'smiles']) for k in order]
-leg = [f"{k} [{fin.loc[k, 'role']}]\nCNN {scx.loc[k, 'cnn']:.3f}  aff {scx.loc[k, 'aff']:.2f}  pIC50 {scx.loc[k, 'pic50']:.2f}" for k in order]
-Draw.MolsToGridImage(mols, molsPerRow=3, subImgSize=(430, 330), legends=leg).save(str(R / 'finalist_review/structures.png'))
+# highlight each molecule's Murcko scaffold (computed from its SMILES; summary.csv `scaffold` is only a hash id); labels S1..S6 follow this order and are reused in the final-candidate table
+hl = []
+for m, k in zip(mols, order):
+    q = MurckoScaffold.GetScaffoldForMol(m); match = m.GetSubstructMatch(q)
+    assert match, f'scaffold not found in {k}'; hl.append(list(match))
+leg = [f"S{i + 1}  {k} [{fin.loc[k, 'role']}]\nCNN {scx.loc[k, 'cnn']:.3f}  aff {scx.loc[k, 'aff']:.2f}  pIC50 {scx.loc[k, 'pic50']:.2f}" for i, k in enumerate(order)]
+Draw.MolsToGridImage(mols, molsPerRow=3, subImgSize=(430, 330), legends=leg, highlightAtomLists=hl).save(str(R / 'finalist_review/structures.png'))
 
 # ---- Figure 4: rule A vs rule B at the solubility filter (Korean text; needs a Korean font such as Malgun Gothic) ----
 from matplotlib.patches import FancyBboxPatch, Rectangle, Ellipse, FancyArrowPatch
