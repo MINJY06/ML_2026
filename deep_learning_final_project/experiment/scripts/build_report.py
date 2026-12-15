@@ -27,11 +27,9 @@ PAGE_W, MARGIN = 21.0, 2.5            # A4 폭, 좌우 여백(cm) -> 본문 폭 
 BODY_W = PAGE_W - 2 * MARGIN
 NAVY, LIGHT = '1F3864', 'DCE6F1'
 MAX_FIG_H = 9.0                       # 그림 최대 높이(cm)
-ALLOWED_FIGS = {                      # 보고서에 쓸 수 있는 그림은 이 여섯 개뿐이다
-    'experiment/results/report_figures/structure_2rgu.png',
+ALLOWED_FIGS = {                      # 보고서에 쓸 수 있는 그림은 이 네 개뿐이다
     'experiment/results/report_figures/screening_counts.png',
     'experiment/results/redock_2rgu/overlay.png',
-    'experiment/results/full4970/analysis/all_docked_overview.png',
     'experiment/results/report_figures/docking_scatter.png',
     'experiment/results/finalist_review/structures.png',
 }
