@@ -1,0 +1,14 @@
+{
+ "n": 600,
+ "solubility_max_abs_diff": 0.0004995318379501512,
+ "solubility_flag_agreement": 1.0,
+ "activity_max_abs_diff": 9.5367431640625e-07,
+ "admet_max_abs_diff": {
+  "hERG": 2.2435455326874632e-07,
+  "AMES": 2.0718765258997962e-07,
+  "DILI": 1.8277236935038133e-07,
+  "HIA_Hou": 1.5835418698539883e-07,
+  "Bioavailability_Ma": 2.2909088137623712e-07,
+  "CYP3A4_Veith": 2.0773696896014826e-07
+ }
+}

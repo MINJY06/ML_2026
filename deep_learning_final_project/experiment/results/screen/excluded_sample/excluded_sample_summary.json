@@ -1,0 +1,30 @@
+{
+ "sample": 30000,
+ "excluded_total": 1192475,
+ "solubility_pass": 9210,
+ "solubility_pass_pct": 30.7,
+ "activity_pass_of_sol": 1956,
+ "admet_pass_of_sol": 1297,
+ "joint_pass": 178,
+ "oral_priority": 124,
+ "rates_per_sample": {
+  "joint_pct": 0.593,
+  "oral_pct": 0.413
+ },
+ "estimated_joint_pass_in_excluded": 7075,
+ "estimated_oral_priority_in_excluded": 4929,
+ "oral_rate_ci95_pct": [
+  0.347,
+  0.493
+ ],
+ "representatives": {
+  "n": 845689,
+  "solubility_pass": 279407,
+  "activity_pass": 85370,
+  "admet_pass": 25783,
+  "joint_pass": 5740,
+  "oral_priority": 4970,
+  "joint_pct": 0.679,
+  "oral_pct": 0.588
+ }
+}
