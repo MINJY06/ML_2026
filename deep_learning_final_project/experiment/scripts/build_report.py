@@ -26,7 +26,7 @@ FONT = '맑은 고딕'
 PAGE_W, MARGIN = 21.0, 2.5            # A4 폭, 좌우 여백(cm) -> 본문 폭 16 cm
 BODY_W = PAGE_W - 2 * MARGIN
 NAVY, LIGHT = '1F3864', 'DCE6F1'
-MAX_FIG_H = 9.0                       # 그림 최대 높이(cm)
+MAX_FIG_H = 7.0                       # 그림 최대 높이(cm). 크면 쪽 끝에서 그림이 다음 쪽으로 밀려 큰 빈 공간이 생긴다
 ALLOWED_FIGS = {                      # 보고서에 쓸 수 있는 그림은 이 일곱 개뿐이다
     'experiment/results/report_figures/screening_counts.png',
     'experiment/results/redock_2rgu/overlay.png',
@@ -135,14 +135,20 @@ def add_table(doc, rows):
     t.autofit = False
     borders(t); cell_margins(t, left=60, right=60) if n >= 7 else cell_margins(t)
     two_col = n == 2
+    keep_all = len(rows) <= 8                        # 8행 이하 표는 쪽을 넘기지 않고, 더 긴 표는 쪽 사이에서 나뉜다(큰 빈 공간 방지)
+    for ri, tr in enumerate(t.rows):
+        trPr = tr._tr.get_or_add_trPr()
+        e = OxmlElement('w:cantSplit'); trPr.append(e)   # 한 행이 두 쪽에 걸쳐 잘리지 않게 한다
+        if ri == 0:
+            h = OxmlElement('w:tblHeader'); trPr.append(h)   # 표가 다음 쪽으로 이어지면 머리글을 반복한다
     for ri, row in enumerate(rows):
         for ci in range(n):
             c = t.cell(ri, ci)
             c.width = Cm(widths[ci])
             p = c.paragraphs[0]
             spacing(p, after=0, line=1.1)
-            if ri < len(rows) - 1:
-                p.paragraph_format.keep_with_next = True
+            if keep_all and ri < len(rows) - 1 or not keep_all and (ri == 0 or ri >= len(rows) - 2):
+                p.paragraph_format.keep_with_next = True   # 짧은 표는 통째로, 긴 표는 머리글+첫 행과 마지막 두 행만 붙여 쪽 사이에서 나뉘게 한다
             txt = row[ci] if ci < len(row) else ''
             if ri == 0:
                 shade(c, NAVY); add_inline(p, txt, fs, color='FFFFFF', bold=True)
@@ -179,7 +185,7 @@ def build(src, out):
     if bad:
         raise SystemExit(f'옛 93개 후보 결과의 표현이 들어 있다: {bad}. 지우고 다시 실행한다.')
     lines = raw.split('\n')
-    i, pending_cap, n_tab, n_fig = 0, None, 0, 0
+    i, pending_cap, n_tab, n_fig, in_refs = 0, None, 0, 0, False
     while i < len(lines):
         ln = lines[i].rstrip()
         if not ln.strip():
@@ -232,14 +238,18 @@ def build(src, out):
             p = doc.add_paragraph(); spacing(p, after=8, before=10)
             set_font(p.add_run(ln[3:].strip()), 14, bold=True, color=NAVY)
             p.paragraph_format.keep_with_next = True
+            in_refs = ln[3:].strip() == '참고문헌'
         elif ln.startswith('### '):
             p = doc.add_paragraph(); spacing(p, after=6, before=4)
             set_font(p.add_run(ln[4:].strip()), 12, bold=True)
             p.paragraph_format.keep_with_next = True
         elif re.match(r'[-*] ', ln):
-            p = doc.add_paragraph(); spacing(p, after=4)
+            p = doc.add_paragraph(); spacing(p, after=2 if in_refs else 4)
             p.paragraph_format.left_indent = Cm(0.6); p.paragraph_format.first_line_indent = Cm(-0.4)
-            add_inline(p, '• ' + ln[2:].strip())
+            if in_refs:
+                add_inline(p, ln[2:].strip(), 9)   # 참고문헌은 9pt로 줄여 쪽수를 아낀다
+            else:
+                add_inline(p, '• ' + ln[2:].strip())
         else:
             p = doc.add_paragraph(); spacing(p, after=11)
             add_inline(p, ln.strip())
