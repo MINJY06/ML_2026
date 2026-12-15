@@ -105,3 +105,7 @@
 - [11] Guasch L, et al. (2012). Identification of novel human dipeptidyl peptidase-IV inhibitors of natural origin (Part I): virtual screening and activity assays. PLoS ONE. https://doi.org/10.1371/journal.pone.0044971
 - [12] Tanwar O, et al. (2014). Structure based virtual screening of MDPI database: discovery of structurally diverse and novel DPP-IV inhibitors. Bioorg Med Chem Lett. https://doi.org/10.1016/j.bmcl.2014.05.076
 - [13] Ward RA, et al. (2005). Structure-based virtual screening for low molecular weight chemical starting points for dipeptidyl peptidase IV inhibitors. J Med Chem. https://doi.org/10.1021/jm0505866
+- [14] RDKit: Open-source cheminformatics software. https://www.rdkit.org
+- [15] Pedregosa F, et al. (2011). Scikit-learn: machine learning in Python. J Mach Learn Res 12:2825-2830. https://jmlr.org/papers/v12/pedregosa11a.html
+- [16] O'Boyle NM, et al. (2011). Open Babel: an open chemical toolbox. J Cheminform. https://doi.org/10.1186/1758-2946-3-33
+- [17] Ropp PJ, et al. (2019). Dimorphite-DL: an open-source program for enumerating the ionization states of drug-like small molecules. J Cheminform. https://doi.org/10.1186/s13321-019-0336-9
