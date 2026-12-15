@@ -1,0 +1,30 @@
+scored 4673
+pareto front size 34
+
+== dock_only_top5 5
+CHEMBL3500857 cnn 0.978 aff -6.75 pIC50 6.01 hERG 0.32 AMES 0.15 DILI 0.49 logS -1.50 rank 1 pareto 1 ADMET경계(>0.45):DILI
+CHEMBL3463330 cnn 0.971 aff -8.68 pIC50 6.19 hERG 0.26 AMES 0.38 DILI 0.20 logS -3.17 rank 2 pareto 1 
+CHEMBL3492440 cnn 0.969 aff -7.16 pIC50 6.14 hERG 0.36 AMES 0.18 DILI 0.38 logS -1.89 rank 3 pareto 0 
+CHEMBL4990373 cnn 0.965 aff -7.41 pIC50 6.60 hERG 0.20 AMES 0.17 DILI 0.15 logS -1.60 rank 4 pareto 1 
+CHEMBL3974540 cnn 0.964 aff -7.34 pIC50 6.35 hERG 0.15 AMES 0.31 DILI 0.19 logS -2.88 rank 5 pareto 0 
+
+== multi_clean_pareto 10
+CHEMBL3463330 cnn 0.971 aff -8.68 pIC50 6.19 hERG 0.26 AMES 0.38 DILI 0.20 logS -3.17 rank 2 pareto 1 
+CHEMBL4990373 cnn 0.965 aff -7.41 pIC50 6.60 hERG 0.20 AMES 0.17 DILI 0.15 logS -1.60 rank 4 pareto 1 
+CHEMBL36631 cnn 0.959 aff -8.95 pIC50 6.71 hERG 0.10 AMES 0.43 DILI 0.43 logS -2.62 rank 10 pareto 1 
+CHEMBL4247833 cnn 0.951 aff -6.44 pIC50 8.91 hERG 0.03 AMES 0.17 DILI 0.34 logS -2.17 rank 14 pareto 1 
+CHEMBL4983542 cnn 0.950 aff -6.83 pIC50 6.78 hERG 0.37 AMES 0.26 DILI 0.19 logS -2.41 rank 15 pareto 1 
+CHEMBL1558522 cnn 0.946 aff -6.74 pIC50 6.82 hERG 0.09 AMES 0.28 DILI 0.32 logS -2.02 rank 18 pareto 1 
+CHEMBL3494578 cnn 0.926 aff -8.00 pIC50 7.22 hERG 0.17 AMES 0.14 DILI 0.37 logS -2.94 rank 54 pareto 1 
+CHEMBL512694 cnn 0.924 aff -7.27 pIC50 7.58 hERG 0.21 AMES 0.22 DILI 0.33 logS -2.29 rank 61 pareto 1 
+CHEMBL4952987 cnn 0.900 aff -9.02 pIC50 6.20 hERG 0.38 AMES 0.08 DILI 0.24 logS -3.14 rank 145 pareto 1 
+CHEMBL4526037 cnn 0.887 aff -8.52 pIC50 7.47 hERG 0.31 AMES 0.38 DILI 0.36 logS -2.76 rank 224 pareto 1 
+
+dock-only top5 not in clean pareto: ['CHEMBL3500857', 'CHEMBL3492440', 'CHEMBL3974540']
+
+ADMET cut sensitivity
+{'admet_cut': 0.3, 'clean_pareto_scaffolds': 2, 'top5': 'CHEMBL4990373 CHEMBL6161167'}
+{'admet_cut': 0.35, 'clean_pareto_scaffolds': 5, 'top5': 'CHEMBL4990373 CHEMBL4247833 CHEMBL1558522 CHEMBL512694 CHEMBL6161167'}
+{'admet_cut': 0.4, 'clean_pareto_scaffolds': 11, 'top5': 'CHEMBL3463330 CHEMBL4990373 CHEMBL4247833 CHEMBL4983542 CHEMBL1558522'}
+{'admet_cut': 0.45, 'clean_pareto_scaffolds': 13, 'top5': 'CHEMBL3463330 CHEMBL4990373 CHEMBL36631 CHEMBL4247833 CHEMBL4983542'}
+{'admet_cut': 0.5, 'clean_pareto_scaffolds': 22, 'top5': 'CHEMBL3500857 CHEMBL3463330 CHEMBL4990373 CHEMBL4918137 CHEMBL36631'}

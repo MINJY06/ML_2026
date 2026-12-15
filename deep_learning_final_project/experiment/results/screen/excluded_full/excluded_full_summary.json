@@ -1,0 +1,17 @@
+{
+ "excluded_total": 1192475,
+ "solubility_pass": 368855,
+ "activity_pass": 77069,
+ "admet_pass": 51947,
+ "joint_pass": 6837,
+ "oral_priority": 4937,
+ "elapsed_min": 62.9,
+ "representatives": {
+  "n": 845689,
+  "solubility_pass": 279407,
+  "activity_pass": 85370,
+  "admet_pass": 25783,
+  "joint_pass": 5740,
+  "oral_priority": 4970
+ }
+}

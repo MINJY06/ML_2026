@@ -8,7 +8,7 @@ from sklearn.metrics import roc_curve, roc_auc_score
 from rdkit import Chem, RDLogger
 from rdkit.Chem import Draw
 RDLogger.DisableLog('rdApp.*')
-R = Path(__file__).resolve().parents[1] / 'results'; A = R / 'full4970/analysis'; F = R / 'report_figures'; F.mkdir(exist_ok=True)
+R = Path(__file__).resolve().parents[1] / 'results'; A = R / 'full4970/analysis_v1_ruleA'; F = R / 'report_figures'; F.mkdir(exist_ok=True)
 sel = json.load(open(A / 'selection_summary.json')); fin = pd.read_csv(R / 'finalist_review/summary.csv').set_index('chembl_id')
 sc = pd.read_csv(A / 'scored_all.csv'); res = pd.read_csv(R / 'full4970/results.csv'); enr = pd.read_csv(R / 'enrichment_dpp4/enrichment_diagnostics.csv')
 ids = sel['final5']; reserve = sel['reserve']; scx = sc.set_index('chembl_id')
@@ -54,11 +54,10 @@ a.invert_xaxis(); a.legend(fontsize=7, loc='lower left'); a.set_title('(a) Candi
 enr2 = pd.read_csv(R / 'enrichment_dpp4_charge/results.csv'); enr2 = enr2[enr2.status == 'ok']
 y1, y2 = enr.label.values, enr2.label.values
 S = [('CNNscore, control 1', y1, enr.cnnscore.values, '#096b55', '--', 1.1), ('affinity, control 1', y1, -enr.affinity.values, '#ae5a16', '--', 1.1),
-     ('CNNscore, charge-matched', y2, enr2.cnnscore.values, '#096b55', '-', 1.8), ('affinity, charge-matched', y2, -enr2.affinity.values, '#ae5a16', '-', 1.8),
-     ('random score', y2, np.random.default_rng(13).random(len(y2)), '#888888', '-', 1.2)]
+     ('CNNscore, charge-matched', y2, enr2.cnnscore.values, '#096b55', '-', 1.8), ('affinity, charge-matched', y2, -enr2.affinity.values, '#ae5a16', '-', 1.8)]
 for n, yy, s, c, ls, lw in S:
     fpr, tpr, _ = roc_curve(yy, s); b.plot(fpr, tpr, c=c, ls=ls, lw=lw, label=f'{n}  AUC {roc_auc_score(yy, s):.3f}')
-b.plot([0, 1], [0, 1], 'k:', lw=.8); b.set(xlabel='False positive rate', ylabel='True positive rate'); b.legend(fontsize=6.5, loc='lower right')
+b.plot([0, 1], [0, 1], 'k:', lw=.8, label='chance AUC 0.500'); b.set(xlabel='False positive rate', ylabel='True positive rate'); b.legend(fontsize=6.5, loc='lower right')
 b.set_title(f'(b) Control: {int(y2.sum())} actives vs decoys\ndashed: {int((1 - y1).sum())} decoys, solid: {int((1 - y2).sum())} charge-matched decoys', fontsize=8.5)
 fig.tight_layout(); fig.savefig(F / 'docking_scatter.png', dpi=200); plt.close(fig)
 

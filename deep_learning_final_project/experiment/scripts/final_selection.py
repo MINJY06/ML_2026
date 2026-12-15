@@ -1,4 +1,7 @@
-"""Docking-only vs multi-criteria comparison on the docked set (full4970). Criteria fixed before looking at results."""
+"""Docking-only vs multi-criteria comparison on the docked set.
+Version 2 (rule B): the docked set = 4,970 representatives passing the original solubility cut (rule A) + extra oral-priority molecules that the
+solubility MLP could not judge (outside the ESOL descriptor range) and that rule B no longer removes. 'ESOL range' is now a flag column
+(solubility_unverified), not an exclusion. Version 1 outputs are kept in full4970/analysis_v1_ruleA/."""
 import csv, json
 from pathlib import Path
 import numpy as np
@@ -7,8 +10,15 @@ R = Path(__file__).resolve().parents[1] / 'results'; D = R / 'full4970'; A = D /
 def rows(p):
     with open(p, newline='', encoding='utf-8') as f: yield from csv.DictReader(f)
 
-res = list(rows(D / 'results.csv')); rec = {r['chembl_id']: r for r in rows(D / 'dock_failed_recovered.csv')}
+res = list(rows(D / 'results.csv')); RB = D.parent / 'ruleB_extra_dock' / 'results.csv'
+extra_ids = set()
+if RB.exists():
+    rb = list(rows(RB)); extra_ids = {r['chembl_id'] for r in rb}; res += rb
+rec = {r['chembl_id']: r for r in rows(D / 'dock_failed_recovered.csv')}
+RBREC = D.parent / 'ruleB_extra_dock' / 'dock_failed_recovered.csv'
+if RBREC.exists(): rec.update({r['chembl_id']: r for r in rows(RBREC)})
 adm = {r['chembl_id']: r for r in rows(R / 'screen/pass4a_models/joint_predictions.csv')}
+adm.update({r['chembl_id']: r for r in rows(R / 'screen/ruleB_extra/ruleB_extra_predictions.csv')})
 sol = {r['chembl_id']: r for r in rows(R / 'screen/stage4a_solubility.csv')}
 data = []
 for r in res:
@@ -20,7 +30,7 @@ for r in res:
     data.append(dict(chembl_id=k, smiles=r['smiles'], scaffold=r['scaffold'], charge=s['charge'], cnn=float(s['cnnscore']), aff=float(s['affinity']),
         pic50=float(r['pred_pIC50']), hERG=float(a['hERG']), AMES=float(a['AMES']), DILI=float(a['DILI']), HIA=float(a['HIA_Hou']),
         F=float(a['Bioavailability_Ma']), CYP3A4=float(a['CYP3A4_Veith']), logS=float(l['pred_logS']), logS_border=int(l['borderline_logS']),
-        out_esol=int(l['out_of_esol_range']), source=src))
+        solubility_unverified=int(l['out_of_esol_range']), rule=('B_extra' if k in extra_ids else 'A'), source=src))
 n = len(data); print('scored', n)
 cnn = np.array([d['cnn'] for d in data]); aff = np.array([d['aff'] for d in data]); pic = np.array([d['pic50'] for d in data])
 # objectives all as "larger is better"
@@ -37,7 +47,6 @@ def flags(d):
     f = []
     if max(d['hERG'], d['AMES'], d['DILI']) > ADMET_CUT: f.append(f'ADMET경계(>{ADMET_CUT}):' + ','.join(k for k in ('hERG', 'AMES', 'DILI') if d[k] > ADMET_CUT))
     if d['logS_border']: f.append('logS경계')
-    if d['out_esol']: f.append('ESOL범위밖')
     return ';'.join(f)
 for d in data: d['flags'] = flags(d)
 def best_per_scaffold(items, key):
@@ -56,7 +65,7 @@ fields = list(data[0]);
 with open(A / 'scored_all.csv', 'w', newline='', encoding='utf-8') as f: w = csv.DictWriter(f, fieldnames=fields); w.writeheader(); w.writerows(data)
 sens = []
 for cut in (0.30, 0.35, 0.40, 0.45, 0.50):
-    cl = sorted(best_per_scaffold([d for d in pf if max(d['hERG'], d['AMES'], d['DILI']) <= cut and not d['logS_border'] and not d['out_esol']], lambda d: (-d['cnn'], d['chembl_id'])), key=lambda d: (-d['cnn'], d['chembl_id']))
+    cl = sorted(best_per_scaffold([d for d in pf if max(d['hERG'], d['AMES'], d['DILI']) <= cut and not d['logS_border']], lambda d: (-d['cnn'], d['chembl_id'])), key=lambda d: (-d['cnn'], d['chembl_id']))
     sens.append(dict(admet_cut=cut, clean_pareto_scaffolds=len(cl), top5=' '.join(d['chembl_id'] for d in cl[:5])))
 with open(A / 'selection_sensitivity.csv', 'w', newline='', encoding='utf-8') as f: w = csv.DictWriter(f, fieldnames=list(sens[0])); w.writeheader(); w.writerows(sens)
 print('\nADMET cut sensitivity'); [print(x) for x in sens]

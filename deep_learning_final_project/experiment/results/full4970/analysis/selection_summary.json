@@ -1,8 +1,8 @@
 {
- "scored": 4673,
- "pareto": 34,
+ "scored": 4866,
+ "pareto": 39,
  "admet_cut": 0.45,
- "pareto_clean_scaffolds": 13,
+ "pareto_clean_scaffolds": 16,
  "final5": [
   "CHEMBL3463330",
   "CHEMBL4990373",

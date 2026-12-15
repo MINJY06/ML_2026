@@ -41,6 +41,7 @@
 
 - 환경: Python 3.14 이상 권장, `pip install -r requirements.txt`. 도킹 단계는 RDKit **2026.03.6 고정**이 필요하다(다른 버전은 기준약 검사에서 자세가 달라진다).
 - 도킹: Docker와 NVIDIA GPU, 이미지 `gnina/gnina:v1.3.3`. `python experiment/scripts/dock_full4970.py`(재시작 가능, 약 7시간).
+- 규칙 B 보정(용해도 모델 적용범위 밖 분자를 탈락시키지 않음): `python experiment/scripts/ruleB_predict.py`(활성·ADMET, 약 16분)로 경구 우선 229개를 얻고 `python experiment/scripts/dock_ruleB_extra.py`(재시작 가능, 약 40분)로 도킹한 뒤 `python experiment/scripts/final_selection.py`로 재선정한다. 1차 결과는 `experiment/results/full4970/analysis_v1_ruleA/`에 보존했다. 제외된 분자 전체(119만 개)의 세 모델 계산은 `excluded_full_check.py`(약 1시간, 도킹 없음).
 - 선정: `python experiment/scripts/final_selection.py` → `experiment/results/full4970/analysis/`.
 - 그림: `python experiment/scripts/report_plots.py`.
 - 상세 명령과 단계별 검증은 `skill/execution.txt`.
