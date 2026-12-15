@@ -40,6 +40,6 @@ check('control actives / decoys docked', (e['n_active'], e['n_decoy']), (94, 485
 e2 = json.load(open(R / 'enrichment_dpp4_charge/enrichment_summary.json', encoding='utf-8'))
 check('charge-matched control actives / decoys', (e2['n_active'], e2['n_decoy']), (94, 470)); check('charge-matched CNNscore AUC', e2['CNNscore']['auc'], 0.593); check('charge-matched affinity AUC', e2['affinity (낮을수록 강함, 부호 반전)']['auc'], 0.601)
 gate = json.load(open(R / 'full4970/gate_gpu.json', encoding='utf-8')); check('reference-drug gate passed (RMSD < 2 A)', (gate['gate'], round(gate['rmsd'], 3)), (True, 1.526))
-for f in ('screening_counts.png', 'docking_scatter.png', 'rule_ab_flow.png'): check(f'figure exists: report_figures/{f}', (R / 'report_figures' / f).exists(), True)
+for f in ('screening_counts.png', 'docking_scatter.png', 'rule_ab_flow.png', 'selection_steps.png', 'rule_ab_passrate.png'): check(f'figure exists: report_figures/{f}', (R / 'report_figures' / f).exists(), True)
 check('figure exists: finalist_review/structures.png', (R / 'finalist_review/structures.png').exists(), True)
 print('\nALL OK' if not bad else f'\nMISMATCH: {bad}'); sys.exit(1 if bad else 0)

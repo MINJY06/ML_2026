@@ -136,4 +136,60 @@ a.text(0.3, 0.5, '최종 선정에서도 학습 범위 밖 분자는 규칙 A는
 
 fig.savefig(F / 'rule_ab_flow.png', dpi=200, bbox_inches='tight', facecolor='white'); plt.close(fig)
 
+# ---- Figure 5: how the 4,673 scored candidates become the final 5 (rule A, v1 numbers computed from scored_all.csv) ----
+from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
+_p = sc[sc.pareto == 1]; _a = _p[_p[['hERG', 'AMES', 'DILI']].max(axis=1) <= 0.45]; _b = _a[_a.logS_border == 0]
+assert (len(sc), len(_p), len(_a), len(_b), _b.scaffold.nunique(), len(ids)) == (4673, 34, 20, 13, 13, 5), (len(sc), len(_p), len(_a), len(_b))
+INK, MUTE = '#22313f', '#6b7a88'
+NAVY, TEAL, ORG, RED = '#2c4a6b', '#2a8071', '#c17a1f', '#b8553a'
+
+
+steps = [
+    (f'{len(sc):,}', '도킹 점수가\n있는 후보', '도킹 4,970개 중\n점수가 나온 것', NAVY, None),
+    (str(len(_p)), 'Pareto 전선', '세 점수(CNNscore, affinity,\n예측 pIC50)가 모두 더 좋은\n다른 후보가 없는 것', NAVY, None),
+    (str(len(_a)), 'ADMET 통과', 'hERG, AMES, DILI의\n최댓값이 0.45 이하', ORG, '분석자가 정한 값'),
+    (str(len(_b)), '용해도 경계 제외', '예측 logS가 -4 기준\n±0.70(모델 오차) 안인\n후보 제외', ORG, '분석자가 정한 기준'),
+    (str(len(ids)), '최종 후보', 'CNNscore 상위 5개\n(예비 1개는 6번째)', TEAL, '후속 검토 분량'),
+]
+fig = plt.figure(figsize=(11.2, 3.9), facecolor='white')
+a = fig.add_axes([0, 0, 1, 1]); a.set_xlim(0, 29); a.set_ylim(0, 9.8); a.axis('off')
+a.text(0.2, 9.35, '도킹 점수가 있는 후보에서 최종 후보 5개까지', fontsize=12.5, fontweight='bold', color=INK, ha='left', va='center')
+W, GAP = 4.7, 1.12
+x0 = 0.3
+drops = {1: '-4,639', 2: '−14', 3: '−7', 4: '−8'}
+for i, (n, title, rule, col, tag) in enumerate(steps):
+    x = x0 + i * (W + GAP)
+    a.add_patch(FancyBboxPatch((x, 3.9), W, 3.6, boxstyle='round,pad=0,rounding_size=0.45', fc='white', ec=col, lw=2.0, zorder=2))
+    a.add_patch(FancyBboxPatch((x, 5.95), W, 1.55, boxstyle='round,pad=0,rounding_size=0.45', fc=col, ec=col, lw=2.0, zorder=3))
+    a.add_patch(plt.Rectangle((x + 0.03, 5.95), W - 0.06, 0.5, fc=col, ec='none', zorder=3))
+    a.text(x + W / 2, 6.72, n, ha='center', va='center', fontsize=21, color='white', fontweight='bold', zorder=4)
+    a.text(x + W / 2, 5.1, title, ha='center', va='center', fontsize=10.8, color=INK, fontweight='bold', zorder=4)
+    a.text(x + W / 2, 2.35, rule, ha='center', va='center', fontsize=8.9, color=INK, linespacing=1.4, zorder=4)
+    if tag:
+        a.add_patch(FancyBboxPatch((x + 0.35, 0.35), W - 0.7, 0.8, boxstyle='round,pad=0,rounding_size=0.3', fc='#fdf3df' if col == ORG else '#e1f2ec', ec='none', zorder=3))
+        a.text(x + W / 2, 0.75, tag, ha='center', va='center', fontsize=9, color=col, fontweight='bold', zorder=4)
+    if i:
+        a.add_patch(FancyArrowPatch((x - GAP + 0.05, 5.7), (x - 0.05, 5.7), arrowstyle='-|>', mutation_scale=14, lw=1.8, color=MUTE, zorder=5))
+fig.savefig(F / 'selection_steps.png', dpi=200, bbox_inches='tight', facecolor='white'); plt.close(fig)
+
+# ---- Figure 6: pass rate of known DPP-4 actives through rule A's solubility filter, by solubility-model training range ----
+_chk = pd.read_csv(R / 'screen/solubility_filter_check.csv'); _act = _chk[_chk.group == 'chembl_active']
+_g = _act.groupby('out_of_esol_range').pass_logS.agg(['size', 'mean'])
+assert (len(_act), int(_g.loc[0, 'size']), int(_g.loc[1, 'size'])) == (2244, 1610, 634)
+_vals = [100 * _g.loc[0, 'mean'], 100 * _g.loc[1, 'mean']]; _ns = [int(_g.loc[0, 'size']), int(_g.loc[1, 'size'])]
+assert [round(v, 1) for v in _vals] == [56.8, 8.7]
+OK_EC, NO_EC = '#2a8071', '#b8553a'
+fig = plt.figure(figsize=(5.6, 4.6), facecolor='white'); b = fig.add_axes([0.2, 0.2, 0.75, 0.6])
+bars = b.bar(['학습 범위 안', '학습 범위 밖'], _vals, color=[OK_EC, NO_EC], width=0.5)
+for r_, v, n in zip(bars, _vals, _ns):
+    b.text(r_.get_x() + r_.get_width() / 2, v + 2.0, f'{v:.1f}%', ha='center', fontsize=12.5, fontweight='bold', color=INK)
+    b.text(r_.get_x() + r_.get_width() / 2, -9.5, f'n = {n:,}', ha='center', fontsize=9, color=MUTE)
+b.set_ylim(0, 70); b.set_yticks([0, 20, 40, 60]); b.set_ylabel('규칙 A 용해도 필터 통과율 (%)', fontsize=9.5, color=INK); b.set_xlim(-0.6, 1.6)
+fig.text(0.02, 0.955, f'왜 고쳤나: 알려진 DPP-4 활성 {len(_act):,}개의 통과율', fontsize=12, fontweight='bold', color=INK, ha='left', va='center')
+fig.text(0.02, 0.885, '도킹 결과와 무관한 점검이다. 범위 밖 활성이 많이 탈락했다.', fontsize=9.5, color=MUTE, ha='left', va='center')
+for s_ in ('top', 'right', 'left'): b.spines[s_].set_visible(False)
+b.spines['bottom'].set_color(MUTE); b.yaxis.grid(True, color='#e3e8ed', lw=1); b.set_axisbelow(True)
+b.tick_params(axis='y', length=0, labelsize=9, colors=MUTE); b.tick_params(axis='x', length=0, labelsize=10.5, colors=INK)
+fig.savefig(F / 'rule_ab_passrate.png', dpi=200, bbox_inches='tight', facecolor='white'); plt.close(fig)
+
 print('figures written:', sorted(x.name for x in F.glob('*.png')), 'structures.png')

@@ -22,7 +22,7 @@
 | 점수가 있는 후보(성공 4,658 + 복구 15) | 4,673 |
 | 준비 실패(점수 없음) | 297 |
 | Pareto 전선(CNNscore, affinity, 예측 pIC50) | 34 |
-| 최종 후보(ADMET·용해도 경계 제외, 골격당 1개, 상위 5) | 5 |
+| 최종 후보(ADMET·용해도 경계 제외 후 13개는 모두 다른 골격, 상위 5) | 5 |
 
 최종 후보: CHEMBL3463330, CHEMBL4990373, CHEMBL36631, CHEMBL4247833, CHEMBL4983542 (예비: CHEMBL1558522). 근거는 `experiment/results/finalist_review/summary.csv`.
 
