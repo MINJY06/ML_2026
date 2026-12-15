@@ -30,6 +30,7 @@ rbd = pd.read_csv(R / 'ruleB_extra_dock/results.csv'); rvc = rbd.status.value_co
 check('[rule B] docking status ok / prep_failed / dock_failed', (rvc['ok'], rvc['prep_failed'], rvc['dock_failed']), (193, 35, 1))
 ex = json.load(open(R / 'screen/excluded_full/excluded_full_summary.json', encoding='utf-8'))
 check('[excluded pool] full run: total / solubility / activity / ADMET / joint / oral', (ex['excluded_total'], ex['solubility_pass'], ex['activity_pass'], ex['admet_pass'], ex['joint_pass'], ex['oral_priority']), (1192475, 368855, 77069, 51947, 6837, 4937))
+ae = json.load(open(R / 'finalist_review/activity_ensemble.json', encoding='utf-8')); check('activity ensemble: seed 13 reproduces saved MAE / ensemble MAE / R2', (ae['per_seed_mae'][0], ae['ensemble_mae'], ae['ensemble_r2']), (0.672, 0.637, 0.541))
 fin = pd.read_csv(R / 'finalist_review/summary.csv'); check('finalist_review/summary.csv ids', list(fin.chembl_id), s['final5'] + s['reserve'])
 joint = pd.read_csv(R / 'screen/pass4a_models/joint_predictions.csv', usecols=['pass_joint', 'HIA_Hou', 'Bioavailability_Ma', 'CYP3A4_Veith'])
 jp = joint[joint.pass_joint.astype(str) == 'True']; check('activity AND ADMET pass', len(jp), 5740)
