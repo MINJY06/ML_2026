@@ -92,4 +92,16 @@
 
 ## 참고문헌
 
-- 【작성: [1] URL 또는 DOI】
+- [1] Eckhardt M, et al. (2007). BI 1356(리나글립틴)의 발견과 DPP-4 공결정 구조(2RGU). J Med Chem. https://doi.org/10.1021/jm701280z
+- [2] McNutt AT, et al. (2021). GNINA 1.0: molecular docking with deep learning. J Cheminform. https://doi.org/10.1186/s13321-021-00522-2
+- [3] Mendez D, et al. (2019). ChEMBL: towards direct deposition of bioassay data. Nucleic Acids Res. https://doi.org/10.1093/nar/gky1075
+- [4] Delaney JS (2004). ESOL: Estimating aqueous solubility directly from molecular structure. J Chem Inf Comput Sci. https://doi.org/10.1021/ci034243x
+- [5] Daina A, et al. (2017). SwissADME: a free web tool to evaluate pharmacokinetics, drug-likeness and medicinal chemistry friendliness. Sci Rep. https://doi.org/10.1038/srep42717
+- [6] Swanson K, et al. (2024). ADMET-AI: a machine learning ADMET platform for evaluation of large-scale chemical libraries. Bioinformatics. https://doi.org/10.1093/bioinformatics/btae416
+- [7] Lipinski CA, et al. (1997). Experimental and computational approaches to estimate solubility and permeability in drug discovery and development settings. Adv Drug Deliv Rev. https://doi.org/10.1016/S0169-409X(96)00423-1
+- [8] Baell JB, Holloway GA (2010). New substructure filters for removal of pan assay interference compounds (PAINS) from screening libraries. J Med Chem. https://doi.org/10.1021/jm901137j
+- [9] Bemis GW, Murcko MA (1996). The properties of known drugs. 1. Molecular frameworks. J Med Chem. https://doi.org/10.1021/jm9602928
+- [10] Bickerton GR, et al. (2012). Quantifying the chemical beauty of drugs. Nat Chem. https://doi.org/10.1038/nchem.1243
+- [11] Guasch L, et al. (2012). Identification of novel human dipeptidyl peptidase-IV inhibitors of natural origin (Part I): virtual screening and activity assays. PLoS ONE. https://doi.org/10.1371/journal.pone.0044971
+- [12] Tanwar O, et al. (2014). Structure based virtual screening of MDPI database: discovery of structurally diverse and novel DPP-IV inhibitors. Bioorg Med Chem Lett. https://doi.org/10.1016/j.bmcl.2014.05.076
+- [13] Ward RA, et al. (2005). Structure-based virtual screening for low molecular weight chemical starting points for dipeptidyl peptidase IV inhibitors. J Med Chem. https://doi.org/10.1021/jm0505866
