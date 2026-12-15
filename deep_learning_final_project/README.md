@@ -4,11 +4,15 @@
 
 ## 보고서를 만들 AI에게
 
-0. 이 폴더(`deep_learning_final_project/`)가 프로젝트 루트다. 작업 디렉터리를 이 폴더로 하고, 문서의 모든 상대경로는 여기서 시작한다. `opencode.json`이 `./skill`을 스킬 경로로 지정한다.
-1. 먼저 `skill/dpp4-screening-report/SKILL.md`를 끝까지 읽는다. 이것이 보고서 작성 지침이다.
-2. `python experiment/scripts/verify_report_numbers.py`를 실행해 주요 숫자가 파일과 일치하는지 확인한다. 실행할 수 없으면 SKILL.md의 근거 파일을 직접 열어 확인한다.
-3. 지침의 숫자는 대조용이다. 파일과 다르면 파일 값을 쓰고 불일치를 기록한다.
-4. 이 프로젝트의 이전 단계(파일럿 100개, 93개 도킹)의 결과와 그 사후 검토 후보는 폐기했고 이 저장소에 없다. 그 후보 ID나 분모(93, 100)를 보고서에 쓰지 않는다.
+사용자가 “이 저장소의 skill로 보고서(Word)를 만들어 줘”라고 하면 **아래 순서만** 실행한다.
+
+1. 작업 폴더는 이 폴더(`deep_learning_final_project/`)다. 이 폴더 밖의 파일은 읽지 않는다.
+2. `skill/dpp4-screening-report/SKILL.md`를 끝까지 읽는다.
+3. `report/report_template.md`를 `report/report.md`로 복사하고 `【작성: …】` 빈칸을 모두 채운다.
+4. `python experiment/scripts/build_report.py`를 실행해 `report/report.docx`를 만든다.
+5. 쪽수와 남은 빈칸을 확인하고 파일 경로와 쪽수를 알린다.
+
+**하지 않는 것:** python-docx 등으로 docx를 직접 만들기, 새 그림 그리기, 새 보고서 스크립트 만들기, 이 폴더 밖의 옛 결과 읽기. 이 프로젝트의 이전 단계(파일럿 100개, 93개 도킹) 결과는 폐기했고 후보 ID나 분모(93, 100)를 보고서에 쓰지 않는다. 지침의 숫자는 대조용이므로 파일과 다르면 파일 값을 쓴다(`python experiment/scripts/verify_report_numbers.py`로 확인할 수 있다).
 
 ## 한눈에 보는 결과
 
@@ -22,7 +26,7 @@
 
 최종 후보: CHEMBL3463330, CHEMBL4990373, CHEMBL36631, CHEMBL4247833, CHEMBL4983542 (예비: CHEMBL1558522). 근거는 `experiment/results/finalist_review/summary.csv`.
 
-**핵심 한계:** 활성 94개 대 비슷한 물성의 비교 분자 485개 대조 실험에서 도킹 점수의 ROC AUC는 0.56~0.57로 무작위 점수와 구별되지 않았다(`experiment/results/enrichment_dpp4/`). 점수는 순위 근거가 아니라 자세의 그럴듯함을 보는 보조 지표로만 쓴다.
+**핵심 한계:** 활성 94개 대 비교 분자 대조 실험에서 도킹 점수의 변별력은 약했다. 1차 대조(485개)의 ROC AUC는 0.56~0.57이고 신뢰구간이 무작위(0.500)를 포함한다. 전하를 맞춘 2차 대조(470개, 1차 결과를 본 뒤 추가)는 0.59~0.60이다(`experiment/results/enrichment_dpp4/`, `enrichment_dpp4_charge/`). 점수는 순위 근거가 아니라 자세의 그럴듯함을 보는 보조 지표로만 쓴다.
 
 ## 폴더
 
