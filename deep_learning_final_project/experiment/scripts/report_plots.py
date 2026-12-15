@@ -1,4 +1,4 @@
-"""Regenerate the three report figures from result files (run from any directory). Numbers are asserted against the files."""
+"""Regenerate the report figures from result files (run from any directory). Numbers are asserted against the files."""
 import json
 from pathlib import Path
 import numpy as np, pandas as pd
@@ -65,5 +65,69 @@ fig.tight_layout(); fig.savefig(F / 'docking_scatter.png', dpi=200); plt.close(f
 order = ids + reserve; mols = [Chem.MolFromSmiles(fin.loc[k, 'smiles']) for k in order]
 leg = [f"{k} [{fin.loc[k, 'role']}]\nCNN {scx.loc[k, 'cnn']:.3f}  aff {scx.loc[k, 'aff']:.2f}  pIC50 {scx.loc[k, 'pic50']:.2f}" for k in order]
 Draw.MolsToGridImage(mols, molsPerRow=3, subImgSize=(430, 330), legends=leg).save(str(R / 'finalist_review/structures.png'))
+
+# ---- Figure 4: rule A vs rule B at the solubility filter (Korean text; needs a Korean font such as Malgun Gothic) ----
+from matplotlib.patches import FancyBboxPatch, Rectangle, Ellipse, FancyArrowPatch
+plt.rcParams['font.family'] = ['Malgun Gothic', 'NanumGothic', 'AppleGothic', 'DejaVu Sans']; plt.rcParams['axes.unicode_minus'] = False
+INK, MUTE, LINE = '#22313f', '#6b7a88', '#b9c4cf'
+OK_FC, OK_EC = '#dff1ea', '#2a8071'
+NO_FC, NO_EC = '#f8e3dc', '#b8553a'
+HIL = '#fff4d6'
+NAVY = '#2c4a6b'
+
+fig = plt.figure(figsize=(10.6, 4.9), facecolor='white')
+a = fig.add_axes([0, 0, 1, 1]); a.set_xlim(0, 16); a.set_ylim(0, 10.5); a.axis('off')
+
+
+def chip(x, y, w, h, text, fc, ec, fs=11.5, sub=None):
+    a.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle=f'round,pad=0,rounding_size={h / 2.4}', fc=fc, ec=ec, lw=1.7, zorder=3))
+    if sub:
+        a.text(x, y + 0.2, text, ha='center', va='center', fontsize=fs, color=ec, fontweight='bold', zorder=4)
+        a.text(x, y - 0.33, sub, ha='center', va='center', fontsize=8.6, color=ec, zorder=4)
+    else:
+        a.text(x, y, text, ha='center', va='center', fontsize=fs, color=ec, fontweight='bold', zorder=4)
+
+
+a.text(0.3, 10.0, '용해도 필터에서 규칙 A와 규칙 B가 갈라지는 곳', fontsize=12.5, fontweight='bold', color=INK, ha='left', va='center')
+
+# column headers
+XA, XB = 11.6, 14.55
+for x, t in ((XA, '규칙 A'), (XB, '규칙 B')):
+    a.add_patch(FancyBboxPatch((x - 1.3, 8.15), 2.6, 0.85, boxstyle='round,pad=0,rounding_size=0.3', fc=NAVY, ec=NAVY, zorder=3))
+    a.text(x, 8.575, t, ha='center', va='center', fontsize=12, color='white', fontweight='bold', zorder=4)
+a.text(1.6, 8.575, '후보 분자', ha='center', va='center', fontsize=11, color='white', fontweight='bold', zorder=4,
+       bbox=dict(boxstyle='round,pad=0.55,rounding_size=0.8', fc=INK, ec=INK))
+
+rows = [6.35, 4.2, 2.05]
+H = 1.85
+cases = ['예측 logS가 -4 이상', '예측 logS가 -4 미만이고\n용해도 모델의 학습 범위 안', '예측 logS가 -4 미만이고\n용해도 모델의 학습 범위 밖']
+for k, (y, txt) in enumerate(zip(rows, cases)):
+    fc = HIL if k == 2 else ('#f6f8fa' if k % 2 == 0 else 'white')
+    a.add_patch(Rectangle((0.15, y - H / 2), 15.7, H, fc=fc, ec='none', zorder=0))
+    a.add_patch(FancyBboxPatch((2.7, y - 0.62), 6.4, 1.24, boxstyle='round,pad=0,rounding_size=0.3', fc='white', ec=NAVY, lw=1.5, zorder=3))
+    a.text(5.9, y, txt, ha='center', va='center', fontsize=10.6, color=INK, fontweight='bold', linespacing=1.45, zorder=4)
+
+# backbone with numbered nodes
+a.plot([1.6, 1.6], [8.1, rows[2] + 0.35], color=LINE, lw=2.2, zorder=1)
+for k, y in enumerate(rows):
+    a.add_patch(Ellipse((1.6, y), 2 * 0.296, 2 * 0.42, fc=NAVY, ec='white', lw=2, zorder=4))
+    a.text(1.6, y, str(k + 1), ha='center', va='center', color='white', fontsize=11, fontweight='bold', zorder=5)
+    a.add_patch(FancyArrowPatch((2.05, y), (2.65, y), arrowstyle='-|>', mutation_scale=12, lw=1.5, color=MUTE, zorder=2))
+a.text(1.85, (rows[0] + rows[1]) / 2, '아니오', ha='left', va='center', fontsize=9.5, color=MUTE, fontweight='bold')
+a.text(1.85, (rows[1] + rows[2]) / 2, '밖', ha='left', va='center', fontsize=9.5, color=MUTE, fontweight='bold')
+
+# results
+for x in (XA, XB):
+    chip(x, rows[0], 2.6, 1.05, '통과', OK_FC, OK_EC)
+    chip(x, rows[1], 2.6, 1.05, '탈락', NO_FC, NO_EC)
+chip(XA, rows[2], 2.6, 1.05, '탈락', NO_FC, NO_EC)
+chip(XB, rows[2], 2.6, 1.25, '통과', OK_FC, OK_EC, sub='‘용해도 미검증’ 표시')
+for x in (XA, XB):
+    a.add_patch(FancyArrowPatch((8.4, rows[0]), (x - 1.5, rows[0]), arrowstyle='-', lw=0, color='none'))
+
+a.text(0.3, 0.5, '최종 선정에서도 학습 범위 밖 분자는 규칙 A는 제외하고 규칙 B는 ‘용해도 미검증’ 표시만 붙인다. 나머지 기준은 같다.',
+       fontsize=9.3, color=MUTE, ha='left', va='center')
+
+fig.savefig(F / 'rule_ab_flow.png', dpi=200, bbox_inches='tight', facecolor='white'); plt.close(fig)
 
 print('figures written:', sorted(x.name for x in F.glob('*.png')), 'structures.png')
