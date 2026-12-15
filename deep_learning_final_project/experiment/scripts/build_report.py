@@ -92,7 +92,7 @@ def text_len(s):
     return sum(2 if ord(c) > 0x2E80 else 1 for c in s)
 
 
-def col_widths(rows):
+def col_widths(rows, fs=10.5):
     """열 폭(cm): 내용 길이에 비례, 합은 본문 폭. 2열 표는 첫 열을 좁게 고정한다."""
     n = len(rows[0])
     if n == 2:
@@ -104,7 +104,10 @@ def col_widths(rows):
     tot = sum(m)
     w = [BODY_W * x / tot for x in m]
     # 가장 긴 낱말이 줄바꿈으로 끊기지 않는 최소 폭(cm)을 보장하고 나머지를 다른 열에서 덜어 낸다
-    need = [max(text_len(tok) for r in rows for tok in re.sub(r'\*\*', '', r[i]).split() or ['']) * 0.19 + 0.5 for i in range(n)]
+    char, pad = 0.0262 * fs, (0.45 if fs > 10 else 0.25)   # 영문 한 글자 폭과 칸 안쪽 여백(cm)
+    need = [min(max(text_len(tok) for r in rows for tok in re.sub(r'\*\*', '', r[i]).split() or ['']) * char + pad, 3.4) for i in range(n)]
+    widest = max(range(n), key=lambda i: m[i])   # 문장이 들어가는 가장 긴 열은 긴 낱말도 줄바꿈해도 되므로 최소 폭을 낮춘다
+    need[widest] = min(need[widest], 2.0)
     for _ in range(n):
         short = [i for i in range(n) if w[i] < need[i]]
         if not short:
@@ -124,11 +127,12 @@ def col_widths(rows):
 
 def add_table(doc, rows):
     n = len(rows[0])
-    widths = col_widths(rows)
+    fs = 8 if n >= 8 else (9 if n == 7 else 10.5)    # 열이 많으면 글자를 줄여 ID와 머리글이 끊기지 않게 한다
+    widths = col_widths(rows, fs)
     t = doc.add_table(rows=len(rows), cols=n)
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
     t.autofit = False
-    borders(t); cell_margins(t)
+    borders(t); cell_margins(t, left=60, right=60) if n >= 7 else cell_margins(t)
     two_col = n == 2
     for ri, row in enumerate(rows):
         for ci in range(n):
@@ -140,11 +144,11 @@ def add_table(doc, rows):
                 p.paragraph_format.keep_with_next = True
             txt = row[ci] if ci < len(row) else ''
             if ri == 0:
-                shade(c, NAVY); add_inline(p, txt, 10.5, color='FFFFFF', bold=True)
+                shade(c, NAVY); add_inline(p, txt, fs, color='FFFFFF', bold=True)
             elif two_col and ci == 0:
-                shade(c, LIGHT); add_inline(p, txt, 10.5, bold=True)
+                shade(c, LIGHT); add_inline(p, txt, fs, bold=True)
             else:
-                add_inline(p, txt, 10.5)
+                add_inline(p, txt, fs)
     for ci, w in enumerate(widths):
         t.columns[ci].width = Cm(w)
     return t
@@ -170,7 +174,7 @@ def build(src, out):
     if '【작성' in raw:
         n = raw.count('【작성')
         raise SystemExit(f'양식의 빈칸 【작성…】이 {n}곳 남아 있다. 모두 내용으로 바꾼 뒤 다시 실행한다.')
-    bad = [m for m in OLD_MARKERS if m in raw]
+    bad = [m for m in OLD_MARKERS if re.search(r'(?<![\d,.])' + re.escape(m), raw)]
     if bad:
         raise SystemExit(f'옛 93개 후보 결과의 표현이 들어 있다: {bad}. 지우고 다시 실행한다.')
     lines = raw.split('\n')
