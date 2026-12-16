@@ -186,6 +186,7 @@ def build(src, out):
         raise SystemExit(f'옛 93개 후보 결과의 표현이 들어 있다: {bad}. 지우고 다시 실행한다.')
     lines = raw.split('\n')
     i, pending_cap, n_tab, n_fig, in_refs = 0, None, 0, 0, False
+    used_figs = set()
     while i < len(lines):
         ln = lines[i].rstrip()
         if not ln.strip():
@@ -218,7 +219,7 @@ def build(src, out):
                 raise SystemExit(f'허용되지 않은 그림: {m.group(2)}. 허용 목록: {sorted(ALLOWED_FIGS)}. 그림을 새로 그리지 않는다.')
             if not path.exists():
                 raise SystemExit(f'그림 파일이 없다: {path}')
-            n_fig += 1
+            n_fig += 1; used_figs.add(m.group(2).replace('\\', '/'))
             p = doc.add_paragraph(); spacing(p, after=4); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             from PIL import Image
             with Image.open(path) as im:
@@ -254,6 +255,9 @@ def build(src, out):
             p = doc.add_paragraph(); spacing(p, after=11)
             add_inline(p, ln.strip())
         i += 1
+    missing = sorted(ALLOWED_FIGS - used_figs)
+    if missing:
+        raise SystemExit(f'본문에 넣지 않은 필수 그림이 있다: {missing}. 템플릿의 위치에 ![캡션](경로) 줄을 넣고 다시 실행한다.')
     out.parent.mkdir(parents=True, exist_ok=True)
     doc.save(out)
     print(f'saved {out}  (표 {n_tab}, 그림 {n_fig})')
