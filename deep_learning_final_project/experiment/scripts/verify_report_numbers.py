@@ -44,6 +44,28 @@ import pandas as _pd
 check('neutral-state redock baseline RMSD (pilot gate.json)', round(json.load(open(R / 'pilot_ph74/gate.json', encoding='utf-8'))['baseline_rmsd'], 3), 1.483)
 _h = _pd.read_csv(R / 'screen/pass4a_models/activity_holdout.csv'); _hh = _h[_h.observed >= 7]
 check('activity gate recall on held-out actives (n, pass rate)', (len(_hh), round(float((_hh.pred >= 6).mean()), 3)), (371, 0.962))
+# 선정 근거 문장의 수치: 다른 점수로 5개를 자르면 최종 5개와 몇 개가 같은가, 최종 6개의 구조 유사도
+_a = _pd.read_csv(R / 'full4970/analysis/scored_all.csv'); _a = _a[_a.rule.eq('A')]
+import numpy as _np
+_X = _np.c_[_a.cnn.values, -_a.aff.values, _a.pic50.values]
+_dom = _np.array([((_X >= _X[i]).all(1) & (_X > _X[i]).any(1)).any() for i in range(len(_a))])
+_p = _a[~_dom].copy(); _p['mx'] = _p[['hERG', 'AMES', 'DILI']].max(axis=1)
+_q = _p[(_p.mx <= 0.45) & (_p.logS_border == 0) & (_p.solubility_unverified == 0)]
+_f5 = ['CHEMBL3463330', 'CHEMBL4990373', 'CHEMBL36631', 'CHEMBL4247833', 'CHEMBL4983542']
+check('pareto / ADMET / pool sizes (rule A)', (len(_p), int((_p.mx <= 0.45).sum()), len(_q)), (34, 20, 13))
+check('top5 overlap with final: affinity, pIC50', (len(set(_q.sort_values('aff').head(5).chembl_id) & set(_f5)), len(set(_q.sort_values('pic50', ascending=False).head(5).chembl_id) & set(_f5))), (2, 1))
+try:
+    import itertools
+    from rdkit import Chem, DataStructs
+    from rdkit.Chem import rdFingerprintGenerator
+    _g = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=2048)
+    _s = _a.drop_duplicates('chembl_id').set_index('chembl_id')
+    _ids = _f5 + ['CHEMBL1558522']
+    _fp = {i: _g.GetFingerprint(Chem.MolFromSmiles(_s.loc[i, 'smiles'])) for i in _ids}
+    _mx = max(DataStructs.TanimotoSimilarity(_fp[x], _fp[y]) for x, y in itertools.combinations(_ids, 2))
+    check('max pairwise Tanimoto among final 5 + reserve (Morgan r2, 2048)', round(_mx, 2), 0.21)
+except ImportError:
+    print('SKIP  Tanimoto check (RDKit not installed in this Python)')
 for f in ('screening_counts.png', 'docking_scatter.png', 'rule_ab_flow.png', 'selection_steps.png', 'rule_ab_passrate.png'): check(f'figure exists: report_figures/{f}', (R / 'report_figures' / f).exists(), True)
 check('figure exists: finalist_review/structures.png', (R / 'finalist_review/structures.png').exists(), True)
 print('\nALL OK' if not bad else f'\nMISMATCH: {bad}'); sys.exit(1 if bad else 0)
