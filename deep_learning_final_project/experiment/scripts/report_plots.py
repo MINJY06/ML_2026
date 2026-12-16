@@ -12,7 +12,10 @@ RDLogger.DisableLog('rdApp.*')
 R = Path(__file__).resolve().parents[1] / 'results'; A = R / 'full4970/analysis_v1_ruleA'; F = R / 'report_figures'; F.mkdir(exist_ok=True)
 sel = json.load(open(A / 'selection_summary.json')); fin = pd.read_csv(R / 'finalist_review/summary.csv').set_index('chembl_id')
 sc = pd.read_csv(A / 'scored_all.csv'); res = pd.read_csv(R / 'full4970/results.csv'); enr = pd.read_csv(R / 'enrichment_dpp4/enrichment_diagnostics.csv')
-ids = sel['final5']; reserve = sel['reserve']; scx = sc.set_index('chembl_id')
+ids = sel['final5']; reserve = sel['reserve']
+# molecules that entered the combined top 5 after the excluded-pool docking (excluded_review/, same selection rule); shown next to the 5 and the reserve
+X = R / 'excluded_review/analysis'; extra = json.load(open(X / 'selection_summary.json'))['final5']
+scx = pd.concat([sc, pd.read_csv(X / 'scored_all.csv').query('chembl_id in @extra')]).set_index('chembl_id')
 plt.rcParams['font.family'] = 'DejaVu Sans'
 
 # ---- Figure 1: screening flow (activity, ADMET and oral rules are evaluated on the same 279,407 solubility-pass set) ----
@@ -46,12 +49,12 @@ fig.savefig(F / 'screening_counts.png', dpi=200); plt.close(fig)
 fig, (a, b) = plt.subplots(1, 2, figsize=(11, 4.6), gridspec_kw=dict(width_ratios=[1.25, 1]))
 a.scatter(sc.aff, sc.cnn, s=5, c='#b9c4c8', label=f'scored candidates (n={len(sc):,})', rasterized=True)
 p = sc[sc.pareto == 1]; a.scatter(p.aff, p.cnn, s=26, c='#ae5a16', label=f'Pareto front (n={len(p)})')
-OFF = [(6, 6), (-6, 12), (8, -14), (-40, -16), (6, 12), (-44, -30)]
-for (k, mk), off in zip([(k, 'D') for k in ids] + [(k, 's') for k in reserve], OFF):
-    r = scx.loc[k]; a.scatter(r.aff, r.cnn, s=60, c='#096b55' if mk == 'D' else 'white', edgecolor='k', marker=mk, zorder=5)
+OFF = [(10, 8), (8, 18), (10, -14), (-46, -14), (26, -26), (-34, 22), (-62, 8), (-42, -36)]
+for (k, mk), off in zip([(k, 'D') for k in ids] + [(k, '^') for k in extra] + [(k, 's') for k in reserve], OFF):
+    r = scx.loc[k]; a.scatter(r.aff, r.cnn, s=60, c={'D': '#096b55', '^': '#ae5a16', 's': 'white'}[mk], edgecolor='k', marker=mk, zorder=5)
     a.annotate(k.replace('CHEMBL', ''), (r.aff, r.cnn), xytext=off, textcoords='offset points', fontsize=7, arrowprops=dict(arrowstyle='-', lw=.4))
-a.set(xlabel='GNINA affinity (kcal/mol; lower = stronger predicted)', ylabel='GNINA CNN pose score (higher = more plausible pose)', ylim=(.2, 1.0))
-a.invert_xaxis(); a.legend(fontsize=7, loc='lower left'); a.set_title('(a) Candidates: diamonds = final 5, square = reserve', fontsize=9)
+a.set(xlabel='GNINA affinity (kcal/mol; lower = stronger predicted)', ylabel='GNINA CNN pose score (higher = more plausible pose)', ylim=(.2, 1.1))
+a.invert_xaxis(); a.legend(fontsize=7, loc='lower left'); a.set_title('(a) Candidates: diamonds = final 5, triangles = 2 added after\nexcluded-pool docking (not in the 4,673), square = reserve', fontsize=8.5)
 enr2 = pd.read_csv(R / 'enrichment_dpp4_charge/results.csv'); enr2 = enr2[enr2.status == 'ok']
 y1, y2 = enr.label.values, enr2.label.values
 S = [('CNNscore, control 1', y1, enr.cnnscore.values, '#096b55', '--', 1.1), ('affinity, control 1', y1, -enr.affinity.values, '#ae5a16', '--', 1.1),
@@ -62,9 +65,9 @@ b.plot([0, 1], [0, 1], 'k:', lw=.8, label='chance AUC 0.500'); b.set(xlabel='Fal
 b.set_title(f'(b) Control: {int(y2.sum())} actives vs decoys\ndashed: {int((1 - y1).sum())} decoys, solid: {int((1 - y2).sum())} charge-matched decoys', fontsize=8.5)
 fig.tight_layout(); fig.savefig(F / 'docking_scatter.png', dpi=200); plt.close(fig)
 
-# ---- Figure 3: final 5 + reserve ----
-order = ids + reserve; mols = [Chem.MolFromSmiles(fin.loc[k, 'smiles']) for k in order]
-# highlight each molecule's Murcko scaffold (computed from its SMILES; summary.csv `scaffold` is only a hash id); labels S1..S6 follow this order and are reused in the final-candidate table
+# ---- Figure 3: final 5 + 2 added after the excluded-pool docking + reserve ----
+order = ids + extra + reserve; mols = [Chem.MolFromSmiles(fin.loc[k, 'smiles']) for k in order]
+# highlight each molecule's Murcko scaffold (computed from its SMILES; summary.csv `scaffold` is only a hash id); labels S1..S8 follow this order and are reused in the final-candidate table
 hl = []
 for m, k in zip(mols, order):
     q = MurckoScaffold.GetScaffoldForMol(m); match = m.GetSubstructMatch(q)

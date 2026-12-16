@@ -1,0 +1,10 @@
+{
+ "CHEMBL3953432": {
+  "known_measured": false,
+  "in_training": false
+ },
+ "CHEMBL5075094": {
+  "known_measured": false,
+  "in_training": false
+ }
+}

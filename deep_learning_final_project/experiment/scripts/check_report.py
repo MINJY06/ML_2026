@@ -24,10 +24,10 @@ OFFICIAL = [
     'experiment/results/report_figures/rule_ab_passrate.png',
     'experiment/results/finalist_review/structures.png',
 ]
-FINAL = ['CHEMBL3463330', 'CHEMBL4990373', 'CHEMBL36631', 'CHEMBL4247833', 'CHEMBL4983542', 'CHEMBL1558522']
+FINAL = ['CHEMBL3463330', 'CHEMBL4990373', 'CHEMBL36631', 'CHEMBL4247833', 'CHEMBL4983542', 'CHEMBL1558522', 'CHEMBL3953432', 'CHEMBL5075094']
 LEAK = ['【작성', '[표]', '】', '|---', '![', '수업 예시', '출처를 붙였다', 'SKILL', '템플릿']   # 이 문구가 있으면 지침이 새어 나온 것
 SOFT = ['쓰지 않는다', '한 행으로 넣는다', '라고 쓴다']                                     # 본문에 정당하게 쓰일 수도 있어 사람이 확인한다
-MUST = ['Why?', '규칙 A', '규칙 B', '용해도 미검증', '후속 검증 우선 후보', '1.526', '1.483', 'S1', 'S6', '로그값', '파란 선',
+MUST = ['Why?', '규칙 A', '규칙 B', '용해도 미검증', '후속 검증 우선 후보', '1.526', '1.483', 'S1', 'S8', '사후', 'added', '로그값', '파란 선',
         '더 좋은 다른 후보가 없는', '1 µM', '양성 대조', 'priority', '0.557', '0.593', '0.500']
 OLD = [r'CHEMBL5788958', r'main100', r'Prioritized', r'Selected for docking', r'(?<![\d,.])93개']
 
@@ -75,7 +75,7 @@ rec('FAIL' if old else 'PASS', '옛 93개 후보 흔적 없음', ', '.join(old))
 miss = [k for k in MUST if k not in alltext]
 rec('FAIL' if miss else 'PASS', '필수 문구와 수치', ', '.join(miss))
 missid = [k for k in FINAL if k not in alltext]
-rec('FAIL' if missid else 'PASS', '최종 후보 5개와 예비 1개의 ID', ', '.join(missid))
+rec('FAIL' if missid else 'PASS', '최종 후보 5개, 사후 추가 2개, 예비 1개의 ID', ', '.join(missid))
 rec('FAIL' if re.search(r'골격당 하나를 남겨|골격당 1개\(13개\)', alltext) else 'PASS', '‘골격당 하나로 13개’ 표현 없음')
 rec('FAIL' if re.search(r'무작위[^.\n]{0,25}0\.56', alltext) else 'PASS', '무작위 기준선 0.500(0.56 아님)')
 rec('FAIL' if ('56.8' in body or '8.7%' in body) else 'PASS', '통과율 56.8·8.7은 그림에만(본문 반복 없음)')

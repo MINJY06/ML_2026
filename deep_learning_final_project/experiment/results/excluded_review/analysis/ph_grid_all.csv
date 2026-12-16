@@ -1,0 +1,3 @@
+chembl_id,status,n_states,changes_vs_74,charge_min,charge_max,unparsable
+CHEMBL5075094,ok,1,0,1,1,0
+CHEMBL3953432,ok,1,0,0,0,0

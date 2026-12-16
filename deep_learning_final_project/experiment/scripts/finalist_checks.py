@@ -1,4 +1,6 @@
 """Final-5 checks: (1) independent protonation (Dimorphite-DL, pH 6.4-8.4) vs docked Open Babel state; (2) size-stratified rank and ligand efficiency."""
+import os
+DOCK = os.environ.get('DOCK_DIR', 'full4970')  # review directory under experiment/results (default: the main docking run)
 import csv
 import sys
 from pathlib import Path
@@ -6,9 +8,9 @@ import numpy as np, pandas as pd
 from rdkit import Chem, RDLogger
 from dimorphite_dl import protonate_smiles
 RDLogger.DisableLog('rdApp.*')
-A = Path('experiment/results/full4970/analysis')
+A = Path(('experiment/results/' + DOCK + '/analysis'))
 IDS = sys.argv[1:] or ['CHEMBL3463330', 'CHEMBL4990373', 'CHEMBL4247833', 'CHEMBL4983542', 'CHEMBL1558522']; SUFFIX = '_' + '_'.join(sys.argv[1:]) if sys.argv[1:] else ''
-res = pd.read_csv('experiment/results/full4970/results.csv').set_index('chembl_id')
+res = pd.read_csv(('experiment/results/' + DOCK + '/results.csv')).set_index('chembl_id')
 sc = pd.read_csv(A / 'scored_all.csv')
 def charge(s): return sum(a.GetFormalCharge() for a in Chem.MolFromSmiles(s).GetAtoms())
 def canon(s):

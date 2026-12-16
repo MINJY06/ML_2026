@@ -31,7 +31,7 @@ check('[rule B] docking status ok / prep_failed / dock_failed', (rvc['ok'], rvc[
 ex = json.load(open(R / 'screen/excluded_full/excluded_full_summary.json', encoding='utf-8'))
 check('[excluded pool] full run: total / solubility / activity / ADMET / joint / oral', (ex['excluded_total'], ex['solubility_pass'], ex['activity_pass'], ex['admet_pass'], ex['joint_pass'], ex['oral_priority']), (1192475, 368855, 77069, 51947, 6837, 4937))
 ae = json.load(open(R / 'finalist_review/activity_ensemble.json', encoding='utf-8')); check('activity ensemble: seed 13 reproduces saved MAE / ensemble MAE / R2', (ae['per_seed_mae'][0], ae['ensemble_mae'], ae['ensemble_r2']), (0.672, 0.637, 0.541))
-fin = pd.read_csv(R / 'finalist_review/summary.csv'); check('finalist_review/summary.csv ids', list(fin.chembl_id), s['final5'] + s['reserve'])
+fin = pd.read_csv(R / 'finalist_review/summary.csv'); check('finalist_review/summary.csv ids (final 5 + 2 added post hoc + reserve)', list(fin.chembl_id), s['final5'] + ['CHEMBL3953432', 'CHEMBL5075094'] + s['reserve'])
 joint = pd.read_csv(R / 'screen/pass4a_models/joint_predictions.csv', usecols=['pass_joint', 'HIA_Hou', 'Bioavailability_Ma', 'CYP3A4_Veith'])
 jp = joint[joint.pass_joint.astype(str) == 'True']; check('activity AND ADMET pass', len(jp), 5740)
 check('oral priority', int(((jp.HIA_Hou >= .5) & (jp.Bioavailability_Ma >= .5) & (jp.CYP3A4_Veith <= .5)).sum()), 4970)
@@ -60,12 +60,17 @@ try:
     from rdkit.Chem import rdFingerprintGenerator
     _g = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=2048)
     _s = _a.drop_duplicates('chembl_id').set_index('chembl_id')
-    _ids = _f5 + ['CHEMBL1558522']
+    _s = pd.concat([_s, fin.reset_index().drop_duplicates('chembl_id').set_index('chembl_id')[['smiles']]]).loc[lambda d: ~d.index.duplicated()]
+    _ids = _f5 + ['CHEMBL3953432', 'CHEMBL5075094', 'CHEMBL1558522']
     _fp = {i: _g.GetFingerprint(Chem.MolFromSmiles(_s.loc[i, 'smiles'])) for i in _ids}
     _mx = max(DataStructs.TanimotoSimilarity(_fp[x], _fp[y]) for x, y in itertools.combinations(_ids, 2))
-    check('max pairwise Tanimoto among final 5 + reserve (Morgan r2, 2048)', round(_mx, 2), 0.21)
+    check('max pairwise Tanimoto among final 5 + 2 added + reserve (Morgan r2, 2048)', round(_mx, 2), 0.24)
 except ImportError:
     print('SKIP  Tanimoto check (RDKit not installed in this Python)')
 for f in ('screening_counts.png', 'docking_scatter.png', 'rule_ab_flow.png', 'selection_steps.png', 'rule_ab_passrate.png'): check(f'figure exists: report_figures/{f}', (R / 'report_figures' / f).exists(), True)
+ex = json.load(open(R / 'excluded_oral_dock/selection_check.json', encoding='utf-8'))['rule_B']['after']
+er = pd.read_csv(R / 'excluded_oral_dock/results.csv'); check('excluded pool: oral docked / ok / prep_failed / dock_failed', (len(er), *[int((er.status == k).sum()) for k in ('ok', 'prep_failed', 'dock_failed')]), (4937, 4426, 476, 35))
+check('excluded pool: scored (ok + recovered 35), combined rule B pool / Pareto', (4426 + len(pd.read_csv(R / 'excluded_oral_dock/dock_failed_recovered.csv')), ex['scored'], ex['pareto']), (4461, 9327, 48))
+check('excluded pool: combined top 5 gains the 2 added, from_excluded', (sorted(ex['from_excluded']), sorted(set(ex['final5']) - set(s['final5']))), (['CHEMBL3953432', 'CHEMBL5075094'],) * 2)
 check('figure exists: finalist_review/structures.png', (R / 'finalist_review/structures.png').exists(), True)
 print('\nALL OK' if not bad else f'\nMISMATCH: {bad}'); sys.exit(1 if bad else 0)

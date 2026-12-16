@@ -1,0 +1,3 @@
+chembl_id,backend,cnn,aff,n_heavy,centroid_to_ref_A,min_contact_A,n_contact_res,shared_with_ref,jaccard_ref,polar,smiles,charge,mw,scaffold
+CHEMBL3953432,gpu,0.9738337398,-6.62583,15,4.26,2.8,11,10,0.71,ARG125;GLU205;GLU206;TYR547;TYR662,C=CCC1CC(=O)N([C@@H](CC)C(N)=O)C1,0.0,210.3,O=C1CCCN1
+CHEMBL5075094,gpu,0.9529095888,-7.43778,21,1.63,2.7,8,7,0.5,VAL546;TRP629;SER630;TYR631,NS(=O)(=O)c1ccc(C(=O)N2CCNC[C@H]2CCO)cc1,1.0,313.4,O=C(c1cccc

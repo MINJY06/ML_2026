@@ -1,11 +1,13 @@
 """Re-dock the final 5 with different GNINA seeds (same prepared input, same GPU settings) to test pose/score reproducibility."""
+import os
+DOCK = os.environ.get('DOCK_DIR', 'full4970')  # review directory under experiment/results (default: the main docking run)
 import shutil, subprocess, csv, sys
 from pathlib import Path
 import numpy as np
 from rdkit import Chem, RDLogger
 from rdkit.Chem import rdMolAlign
 RDLogger.DisableLog('rdApp.*')
-D = Path('experiment/results/full4970').resolve(); O = D / 'analysis' / 'seed_repeat'; O.mkdir(parents=True, exist_ok=True)
+D = Path(('experiment/results/' + DOCK + '')).resolve(); O = D / 'analysis' / 'seed_repeat'; O.mkdir(parents=True, exist_ok=True)
 IDS = sys.argv[1:] or ['CHEMBL3463330', 'CHEMBL4990373', 'CHEMBL4247833', 'CHEMBL4983542', 'CHEMBL1558522']; SUFFIX = '_' + '_'.join(sys.argv[1:]) if sys.argv[1:] else ''; SEEDS = [1, 2, 3, 4, 5, 6, 7, 8]
 for f in ('receptor.pdb', 'native.sdf'): shutil.copyfile(D / f, O / f)
 def best(path):

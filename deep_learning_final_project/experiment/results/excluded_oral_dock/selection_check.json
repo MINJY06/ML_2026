@@ -1,0 +1,124 @@
+{
+ "rule_A": {
+  "before": {
+   "scored": 4673,
+   "pareto": 34,
+   "admet_ok": 20,
+   "clean_scaffolds": 13,
+   "final5": [
+    "CHEMBL3463330",
+    "CHEMBL4990373",
+    "CHEMBL36631",
+    "CHEMBL4247833",
+    "CHEMBL4983542"
+   ],
+   "reserve": [
+    "CHEMBL1558522"
+   ],
+   "top8": [
+    "CHEMBL3463330",
+    "CHEMBL4990373",
+    "CHEMBL36631",
+    "CHEMBL4247833",
+    "CHEMBL4983542",
+    "CHEMBL1558522",
+    "CHEMBL3494578",
+    "CHEMBL512694"
+   ],
+   "from_excluded": []
+  },
+  "after": {
+   "scored": 8971,
+   "pareto": 48,
+   "admet_ok": 28,
+   "clean_scaffolds": 13,
+   "final5": [
+    "CHEMBL3953432",
+    "CHEMBL3463330",
+    "CHEMBL4990373",
+    "CHEMBL36631",
+    "CHEMBL5075094"
+   ],
+   "reserve": [
+    "CHEMBL4247833"
+   ],
+   "top8": [
+    "CHEMBL3953432",
+    "CHEMBL3463330",
+    "CHEMBL4990373",
+    "CHEMBL36631",
+    "CHEMBL5075094",
+    "CHEMBL4247833",
+    "CHEMBL19309",
+    "CHEMBL4952987"
+   ],
+   "from_excluded": [
+    "CHEMBL3953432",
+    "CHEMBL5075094"
+   ],
+   "final5_same_as_current": false,
+   "excluded_on_pareto": 24
+  }
+ },
+ "rule_B": {
+  "before": {
+   "scored": 4866,
+   "pareto": 39,
+   "admet_ok": 24,
+   "clean_scaffolds": 16,
+   "final5": [
+    "CHEMBL3463330",
+    "CHEMBL4990373",
+    "CHEMBL36631",
+    "CHEMBL4247833",
+    "CHEMBL4983542"
+   ],
+   "reserve": [
+    "CHEMBL1558522"
+   ],
+   "top8": [
+    "CHEMBL3463330",
+    "CHEMBL4990373",
+    "CHEMBL36631",
+    "CHEMBL4247833",
+    "CHEMBL4983542",
+    "CHEMBL1558522",
+    "CHEMBL3494578",
+    "CHEMBL512694"
+   ],
+   "from_excluded": []
+  },
+  "after": {
+   "scored": 9327,
+   "pareto": 48,
+   "admet_ok": 29,
+   "clean_scaffolds": 17,
+   "final5": [
+    "CHEMBL3953432",
+    "CHEMBL3463330",
+    "CHEMBL4990373",
+    "CHEMBL36631",
+    "CHEMBL5075094"
+   ],
+   "reserve": [
+    "CHEMBL4247833"
+   ],
+   "top8": [
+    "CHEMBL3953432",
+    "CHEMBL3463330",
+    "CHEMBL4990373",
+    "CHEMBL36631",
+    "CHEMBL5075094",
+    "CHEMBL4247833",
+    "CHEMBL19309",
+    "CHEMBL4952987"
+   ],
+   "from_excluded": [
+    "CHEMBL3953432",
+    "CHEMBL5075094"
+   ],
+   "final5_same_as_current": false,
+   "excluded_on_pareto": 19
+  }
+ }
+}

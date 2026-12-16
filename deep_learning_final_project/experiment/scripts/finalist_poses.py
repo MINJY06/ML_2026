@@ -1,4 +1,6 @@
 """Final-5 review: structure drawing + best-CNN-pose geometry vs receptor and vs the reference ligand (2RGU, linagliptin)."""
+import os
+DOCK = os.environ.get('DOCK_DIR', 'full4970')  # review directory under experiment/results (default: the main docking run)
 import csv
 from collections import defaultdict
 from pathlib import Path
@@ -7,7 +9,7 @@ from rdkit import Chem, RDLogger
 from rdkit.Chem import Draw, Descriptors, rdMolDescriptors
 
 RDLogger.DisableLog('rdApp.*')
-R = Path('experiment/results'); D = R / 'full4970'; A = D / 'analysis'
+R = Path('experiment/results'); D = R / ('' + DOCK + ''); A = D / 'analysis'
 import json
 _sel = json.load(open(A / 'selection_summary.json')); IDS = _sel['final5'] + _sel['reserve']  # final 5 by the primary rule + 1 reserve
 rows = {r['chembl_id']: r for r in csv.DictReader(open(D / 'results.csv', encoding='utf-8'))}

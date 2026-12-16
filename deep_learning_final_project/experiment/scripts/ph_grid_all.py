@@ -1,13 +1,16 @@
 """Open Babel representative protonation state on a pH 6.4-8.4 grid (0.1 step) for every candidate. Not pKa measurement, not microstate enumeration."""
+import os
+DOCK = os.environ.get('DOCK_DIR', 'full4970')  # review directory under experiment/results (default: the main docking run)
 import csv
 from collections import Counter
 from pathlib import Path
 from openbabel import openbabel as ob
 from rdkit import Chem, RDLogger
 RDLogger.DisableLog('rdApp.*')
-D = Path('experiment/results/full4970'); A = D / 'analysis'
+D = Path(('experiment/results/' + DOCK + '')); A = D / 'analysis'
 GRID = [round(6.4 + 0.1 * i, 1) for i in range(21)]
 FIN = ['CHEMBL3463330', 'CHEMBL4990373', 'CHEMBL4247833', 'CHEMBL4983542', 'CHEMBL1558522']
+if DOCK != 'full4970': FIN = [r['chembl_id'] for r in csv.DictReader(open(D / 'results.csv', encoding='utf-8'))]  # review directory: every docked row is a finalist
 rows = list(csv.DictReader(open(D / 'results.csv', encoding='utf-8')))
 cv = ob.OBConversion(); cv.SetInAndOutFormats('smi', 'can')
 def state(smi, ph):
