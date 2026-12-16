@@ -61,7 +61,7 @@ for p in doc.paragraphs:
             if r.font.size: sizes[r.font.size.pt] = sizes.get(r.font.size.pt, 0) + len(r.text)
 rec('PASS' if fonts <= {'맑은 고딕'} else 'FAIL', '글꼴 맑은 고딕', f'{fonts}')
 main = max(sizes, key=sizes.get) if sizes else None
-rec('PASS' if main == 11 else 'FAIL', '본문 11pt', f'가장 많은 글자 크기 {main}pt')
+rec('PASS' if main == 10 else 'FAIL', '본문 10pt', f'가장 많은 글자 크기 {main}pt')
 
 # 남은 빈칸·지침 문장
 bad = [k for k in LEAK if k in alltext]

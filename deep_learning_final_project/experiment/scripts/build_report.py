@@ -26,7 +26,7 @@ FONT = '맑은 고딕'
 PAGE_W, MARGIN = 21.0, 2.5            # A4 폭, 좌우 여백(cm) -> 본문 폭 16 cm
 BODY_W = PAGE_W - 2 * MARGIN
 NAVY, LIGHT = '1F3864', 'DCE6F1'
-MAX_FIG_H = 7.0                       # 그림 최대 높이(cm). 크면 쪽 끝에서 그림이 다음 쪽으로 밀려 큰 빈 공간이 생긴다
+MAX_FIG_H = 6.0                       # 그림 최대 높이(cm). 크면 쪽 끝에서 그림이 다음 쪽으로 밀려 큰 빈 공간이 생긴다
 ALLOWED_FIGS = {                      # 보고서에 쓸 수 있는 그림은 이 일곱 개뿐이다
     'experiment/results/report_figures/screening_counts.png',
     'experiment/results/redock_2rgu/overlay.png',
@@ -39,7 +39,7 @@ ALLOWED_FIGS = {                      # 보고서에 쓸 수 있는 그림은 �
 OLD_MARKERS = ['CHEMBL5788958', 'CHEMBL5958083', 'CHEMBL4466328', 'CHEMBL5361167', '93개', '100개 중', 'pilot_ph74/main100']
 
 
-def set_font(run, size=11, bold=None, color=None, italic=None):
+def set_font(run, size=10, bold=None, color=None, italic=None):
     run.font.name = FONT
     run._element.rPr.rFonts.set(qn('w:eastAsia'), FONT)
     run.font.size = Pt(size)
@@ -51,7 +51,7 @@ def set_font(run, size=11, bold=None, color=None, italic=None):
         run.font.color.rgb = RGBColor.from_string(color)
 
 
-def add_inline(par, text, size=11, color=None, bold=None):
+def add_inline(par, text, size=10, color=None, bold=None):
     for i, part in enumerate(re.split(r'\*\*(.+?)\*\*', text)):
         if part:
             set_font(par.add_run(part), size, bold=True if (i % 2 or bold) else None, color=color)
@@ -135,7 +135,8 @@ def add_table(doc, rows):
     t.autofit = False
     borders(t); cell_margins(t, left=60, right=60) if n >= 7 else cell_margins(t)
     two_col = n == 2
-    keep_all = len(rows) <= 8                        # 8행 이하 표는 쪽을 넘기지 않고, 더 긴 표는 쪽 사이에서 나뉜다(큰 빈 공간 방지)
+    nch = sum(len(c) for r in rows for c in r)
+    keep_all = len(rows) <= 4 and nch <= 300        # 행이 적고 글이 짧은 표만 쪽을 넘기지 않는다. 칸 글이 긴 표는 쪽 사이에서 나뉘어야 앞 쪽 아래가 비지 않는다
     for ri, tr in enumerate(t.rows):
         trPr = tr._tr.get_or_add_trPr()
         e = OxmlElement('w:cantSplit'); trPr.append(e)   # 한 행이 두 쪽에 걸쳐 잘리지 않게 한다
@@ -174,7 +175,7 @@ def build(src, out):
     sec.page_width, sec.page_height = Cm(21.0), Cm(29.7)
     sec.left_margin = sec.right_margin = Cm(MARGIN)
     sec.top_margin = sec.bottom_margin = Cm(2.5)
-    st = doc.styles['Normal']; st.font.name = FONT; st.font.size = Pt(11)
+    st = doc.styles['Normal']; st.font.name = FONT; st.font.size = Pt(10)
     st.element.rPr.rFonts.set(qn('w:eastAsia'), FONT)
 
     raw = src.read_text(encoding='utf-8')
