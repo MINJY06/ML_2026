@@ -22,7 +22,6 @@ OFFICIAL = [
     'experiment/results/report_figures/selection_steps.png',
     'experiment/results/report_figures/rule_ab_flow.png',
     'experiment/results/report_figures/rule_ab_passrate.png',
-    'experiment/results/report_figures/solubility_logS_hist.png',
     'experiment/results/finalist_review/structures.png',
 ]
 FINAL = ['CHEMBL3463330', 'CHEMBL4990373', 'CHEMBL36631', 'CHEMBL4247833', 'CHEMBL4983542', 'CHEMBL1558522', 'CHEMBL3953432', 'CHEMBL5075094']

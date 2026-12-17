@@ -34,7 +34,6 @@ ALLOWED_FIGS = {                      # 보고서에 쓸 수 있는 그림은 �
     'experiment/results/report_figures/rule_ab_flow.png',
     'experiment/results/report_figures/selection_steps.png',
     'experiment/results/report_figures/rule_ab_passrate.png',
-    'experiment/results/report_figures/solubility_logS_hist.png',
     'experiment/results/finalist_review/structures.png',
 }
 OLD_MARKERS = ['CHEMBL5788958', 'CHEMBL5958083', 'CHEMBL4466328', 'CHEMBL5361167', '93개', '100개 중', 'pilot_ph74/main100']
