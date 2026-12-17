@@ -195,4 +195,55 @@ b.spines['bottom'].set_color(MUTE); b.yaxis.grid(True, color='#e3e8ed', lw=1); b
 b.tick_params(axis='y', length=0, labelsize=9, colors=MUTE); b.tick_params(axis='x', length=0, labelsize=10.5, colors=INK)
 fig.savefig(F / 'rule_ab_passrate.png', dpi=200, bbox_inches='tight', facecolor='white'); plt.close(fig)
 
+# ---- Figure 6: where the known actives fall around the -4 solubility cut (positive control, independent of docking) ----
+_chk = pd.read_csv(R / 'screen/solubility_filter_check.csv')
+_act6 = _chk[_chk.group == 'chembl_active']
+_v = _act6.pred_logS.values
+_keep, _drop = _v[_v >= -4], _v[_v < -4]
+_mae = json.load(open(R / 'screen/stage4a_summary.json'))['heldout_mae']
+_band = ((_v >= -4 - _mae) & (_v <= -4 + _mae)).sum()
+assert len(_act6) == 2244 and len(_keep) == 969, (len(_act6), len(_keep))
+_bins = np.arange(np.floor(_v.min() * 2) / 2, 0.5, 0.5)
+fig = plt.figure(figsize=(8.0, 3.4), facecolor='white'); a = fig.add_axes([0.08, 0.22, 0.90, 0.60])
+a.axvspan(-4 - _mae, -4 + _mae, color='#edeae3', zorder=0)
+a.hist(_drop, bins=_bins, color='#9aa3ab', zorder=2,
+       label=f'제외 · 예측 logS < −4: {len(_drop):,}개 ({len(_drop) / len(_v) * 100:.1f}%)')
+a.hist(_keep, bins=_bins, color='#1f6fd0', zorder=2,
+       label=f'유지 · 예측 logS ≥ −4: {len(_keep):,}개 ({len(_keep) / len(_v) * 100:.1f}%)')
+a.plot([], [], ' ', label=f'기준에서 ±{_mae:.2f}(평균 오차) 이내: {_band:,}개')
+a.axvline(-4, color=INK, lw=1.8, zorder=3)
+_top = a.get_ylim()[1]
+a.set_ylim(0, _top * 1.30)
+a.text(-3.85, _top * 1.20, '기준 −4', fontsize=11, fontweight='bold', color=INK, ha='left', va='center')
+a.text(-4.15, _top * 1.04, '← 제외', fontsize=10, color=INK, ha='right', va='center')
+a.text(-3.85, _top * 1.04, '유지 →', fontsize=10, color=INK, ha='left', va='center')
+_lo = -9.2
+a.set_xlim(_lo, 0.5)
+_off = (_v < _lo).sum()
+if _off:
+    a.text(_lo + 0.1, _top * 0.08, f'← 축 밖 {_off}개(최소 {_v.min():.2f})', fontsize=8.5, color=MUTE, ha='left', va='center')
+a.set_xlabel('예측 logS (log10 mol/L) · 오른쪽일수록 잘 녹음', fontsize=10, color=INK)
+fig.text(0.02, 0.95, '활성 수(개)', fontsize=10, color=INK, ha='left', va='center')
+a.legend(fontsize=9, loc='upper left', frameon=False, handlelength=1.1, borderpad=0.1, labelspacing=0.35)
+for s_ in ('top', 'right', 'left'): a.spines[s_].set_visible(False)
+a.spines['bottom'].set_color(MUTE); a.yaxis.grid(True, color='#e3e8ed', lw=1); a.set_axisbelow(True)
+a.tick_params(axis='y', length=0, labelsize=9, colors=MUTE); a.tick_params(axis='x', length=0, labelsize=9.5, colors=INK)
+fig.savefig(F / 'solubility_logS_hist.png', dpi=200, bbox_inches='tight', facecolor='white'); plt.close(fig)
+
+# ---- Appendix table data: the 13-scaffold equal-footing pool (rule A) plus the 2 added after the excluded-pool docking ----
+_pool = sc[(sc.pareto == 1) & sc['flags'].fillna('').eq('')].copy()
+_pool = _pool.sort_values(['cnn', 'chembl_id'], ascending=[False, True]).drop_duplicates('scaffold')
+assert len(_pool) == sel['pareto_clean_scaffolds'] == 13, len(_pool)
+assert list(_pool.chembl_id[:6]) == ids + reserve, list(_pool.chembl_id[:6])
+_pool['구분'] = ['최종 후보'] * 5 + ['예비'] + ['동등 후보 풀'] * (len(_pool) - 6)
+_add = pd.read_csv(X / 'scored_all.csv').query('chembl_id in @extra').copy()
+_add['구분'] = '사후 추가'
+# pIC50 is left out on purpose: the report's table 5 shows the 10-seed ensemble value, not this single-model one
+_app = pd.concat([_pool, _add])[['chembl_id', '구분', 'logS', 'cnn', 'aff']]
+_app.columns = ['chembl_id', 'role', 'pred_logS', 'cnnscore', 'affinity_kcal_mol']
+_app.insert(0, 'no', range(1, len(_app) + 1))
+_app.to_csv(R / 'finalist_review/appendix_scores.csv', index=False)
+print('appendix rows:', len(_app))
+
+
 print('figures written:', sorted(x.name for x in F.glob('*.png')), 'structures.png')

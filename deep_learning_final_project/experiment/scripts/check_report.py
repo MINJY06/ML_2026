@@ -22,6 +22,7 @@ OFFICIAL = [
     'experiment/results/report_figures/selection_steps.png',
     'experiment/results/report_figures/rule_ab_flow.png',
     'experiment/results/report_figures/rule_ab_passrate.png',
+    'experiment/results/report_figures/solubility_logS_hist.png',
     'experiment/results/finalist_review/structures.png',
 ]
 FINAL = ['CHEMBL3463330', 'CHEMBL4990373', 'CHEMBL36631', 'CHEMBL4247833', 'CHEMBL4983542', 'CHEMBL1558522', 'CHEMBL3953432', 'CHEMBL5075094']
@@ -50,7 +51,7 @@ off = {hashlib.md5((ROOT / f).read_bytes()).hexdigest(): f for f in OFFICIAL}
 foreign = [h for h in got if h not in off]
 missing = [f for h, f in off.items() if h not in got]
 rec('FAIL' if foreign else 'PASS', '공식 그림만 사용', f'공식이 아닌 이미지 {len(foreign)}개' if foreign else '')
-rec('FAIL' if missing else 'PASS', '공식 그림 7개 모두 포함', ', '.join(Path(m).name for m in missing))
+rec('FAIL' if missing else 'PASS', f'공식 그림 {len(OFFICIAL)}개 모두 포함', ', '.join(Path(m).name for m in missing))
 
 # 글꼴과 크기
 fonts, sizes = set(), {}
@@ -83,7 +84,7 @@ rec('FAIL' if re.search(r'1\.483[^.\n]{0,30}(기준|충족)', body) and '1.526' 
 
 # 구조: 그림·표 번호, 표 수, 참고문헌
 nfig = len(re.findall(r'^그림 \d+\.', body, re.M)); ntab = len(re.findall(r'^표 \d+\.', body, re.M))
-rec('PASS' if nfig == 7 else 'FAIL', '그림 캡션 7개', f'{nfig}개')
+rec('PASS' if nfig == len(OFFICIAL) else 'FAIL', f'그림 캡션 {len(OFFICIAL)}개', f'{nfig}개')
 rec('PASS' if 4 <= ntab <= 7 else 'FAIL', '표 4~7개', f'{ntab}개')
 i = max((k for k, t in enumerate(paras) if t.strip() == '참고문헌'), default=-1)
 refs = [t for t in paras[i + 1:] if t.strip()] if i >= 0 else []

@@ -34,6 +34,7 @@ ALLOWED_FIGS = {                      # 보고서에 쓸 수 있는 그림은 �
     'experiment/results/report_figures/rule_ab_flow.png',
     'experiment/results/report_figures/selection_steps.png',
     'experiment/results/report_figures/rule_ab_passrate.png',
+    'experiment/results/report_figures/solubility_logS_hist.png',
     'experiment/results/finalist_review/structures.png',
 }
 OLD_MARKERS = ['CHEMBL5788958', 'CHEMBL5958083', 'CHEMBL4466328', 'CHEMBL5361167', '93개', '100개 중', 'pilot_ph74/main100']
@@ -106,7 +107,7 @@ def col_widths(rows, fs=10.5):
     w = [BODY_W * x / tot for x in m]
     # 가장 긴 낱말이 줄바꿈으로 끊기지 않는 최소 폭(cm)을 보장하고 나머지를 다른 열에서 덜어 낸다
     char, pad = 0.0222 * fs, (0.45 if fs > 10 else 0.25)   # 영문 한 글자 폭과 칸 안쪽 여백(cm)
-    need = [min(max(text_len(tok) for r in rows for tok in re.sub(r'\*\*', '', r[i]).split() or ['']) * char + pad, 3.0) for i in range(n)]
+    need = [min(max(text_len(tok) for r in rows for tok in re.sub(r'\*\*', '', r[i]).split() or ['']) * char + pad, 3.6) for i in range(n)]
     widest = max(range(n), key=lambda i: m[i])   # 문장이 들어가는 가장 긴 열은 긴 낱말도 줄바꿈해도 되므로 최소 폭을 낮춘다
     need[widest] = 4.0 if n >= 7 else min(need[widest], 2.0)   # 이유가 들어가는 긴 열은 열이 많은 표에서도 4 cm 이상 확보
     for _ in range(n):
