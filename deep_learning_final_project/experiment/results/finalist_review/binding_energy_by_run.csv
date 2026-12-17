@@ -1,0 +1,8 @@
+run,file,n_scored,min_kcal_mol,median_kcal_mol,max_kcal_mol,max_excluding_positive,n_positive_affinity
+full4970 (main screen),full4970/results.csv,4658,-9.86,-6.74,0.35,-3.69,1
+excluded_oral_dock (excluded pool),excluded_oral_dock/results.csv,4426,-10.7,-6.55,-2.31,-2.31,0
+enrichment_dpp4 (control),enrichment_dpp4/results.csv,579,-11.87,-7.81,-5.2,-5.2,0
+enrichment_dpp4_charge (charge-matched control),enrichment_dpp4_charge/results.csv,564,-11.87,-7.69,-5.31,-5.31,0
+ruleB_extra_dock,ruleB_extra_dock/results.csv,193,-10.61,-7.96,-5.17,-5.17,0
+pilot_ph74 (pilot),pilot_ph74/pilot.csv,20,-8.35,-7.14,-5.56,-5.56,0
+"redock_2rgu (native ligand, reference)",redock_2rgu/poses.csv,9,-9.66,-9.07,-7.71,-7.71,0
