@@ -26,7 +26,7 @@ FONT = '맑은 고딕'
 PAGE_W, MARGIN = 21.0, 2.5            # A4 폭, 좌우 여백(cm) -> 본문 폭 16 cm
 BODY_W = PAGE_W - 2 * MARGIN
 NAVY, LIGHT = '1F3864', 'DCE6F1'
-MAX_FIG_H = 6.0                       # 그림 최대 높이(cm). 크면 쪽 끝에서 그림이 다음 쪽으로 밀려 큰 빈 공간이 생긴다
+MAX_FIG_H = 7.0                       # 그림 최대 높이(cm). 9 이상이면 쪽 끝에 못 들어가 그림이 통째로 밀려 쪽수가 늘고, 너무 낮춰도 그만큼 쪽 끝이 비므로 7이 가장 적게 빈다
 ALLOWED_FIGS = {                      # 보고서에 쓸 수 있는 그림은 이 일곱 개뿐이다
     'experiment/results/report_figures/screening_counts.png',
     'experiment/results/redock_2rgu/overlay.png',
