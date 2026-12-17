@@ -3,5 +3,23 @@
   "skills": {
     "paths": ["./skill"]
   },
-  "model": "upstage/solar-pro4"
+  "model": "upstage/solar-pro4",
+  "provider": {
+    "upstage": {
+      "models": {
+        "solar-pro4": {
+          "capabilities": {
+            "reasoning": {
+              "supported": true,
+              "toggle": true,
+              "effort": ["low", "medium", "high"]
+            }
+          },
+          "body": {
+            "reasoning_effort": "high"
+          }
+        }
+      }
+    }
+  }
 }
