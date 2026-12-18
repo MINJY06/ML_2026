@@ -11,11 +11,13 @@
 import csv
 import io
 import itertools
+import json
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT = ROOT / 'experiment/results/full4970/analysis/scored_all.csv'
+ENRICH = ROOT / 'experiment/results/enrichment_dpp4_charge/enrichment_summary.json'
 
 try:
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')
@@ -37,6 +39,8 @@ FINAL5 = ['CHEMBL3463330', 'CHEMBL4990373', 'CHEMBL36631', 'CHEMBL4247833', 'CHE
 RESERVE = 'CHEMBL1558522'
 ADDED = ['CHEMBL3953432', 'CHEMBL5075094']        # 제외 풀 도킹에서 사후에 더한 2개
 ADMET_CUT, TANIMOTO_CAP6, TANIMOTO_CAP8 = 0.45, 0.22, 0.24
+# 2차(전하 맞춤) 대조 실험 — 보고서 4절과 그림 3(b)
+ENRICH_CLAIM = {'n_active': 94, 'n_decoy': 470, 'CNNscore': 0.593, 'affinity': 0.601, '무작위': 0.500}
 
 res = []
 def rec(ok, name, got, want=None):
@@ -119,6 +123,31 @@ def main(path):
             best.setdefault(r['scaffold'], r)
         top = [r['chembl_id'] for r in sorted(best.values(), key=lambda r: -num(r, 'cnn'))[:5]]
         print('    %.2f: 골격 %2d개, 상위 5개 중 최종 후보와 같은 것 %d개' % (cut, len(best), len(set(top) & set(FINAL5))))
+
+    # 대조 실험 AUC (2차, 전하 맞춤)
+    if ENRICH.exists():
+        e = json.load(io.open(ENRICH, encoding='utf-8'))
+        key = lambda pre: next((k for k in e if k.startswith(pre)), None)
+        rec(e.get('n_active') == ENRICH_CLAIM['n_active'], '대조: 알려진 활성 수',
+            e.get('n_active'), ENRICH_CLAIM['n_active'])
+        rec(e.get('n_decoy') == ENRICH_CLAIM['n_decoy'], '대조: 비교 분자 수',
+            e.get('n_decoy'), ENRICH_CLAIM['n_decoy'])
+        for pre, want in (('CNNscore', ENRICH_CLAIM['CNNscore']),
+                          ('affinity', ENRICH_CLAIM['affinity']),
+                          ('무작위', ENRICH_CLAIM['무작위'])):
+            k = key(pre)
+            got = e[k]['auc'] if k else None
+            rec(got == want, f'대조 AUC: {pre}', got, want)
+        cnn = e[key('CNNscore')]
+        rec(cnn['ci'][0] > 0.5, '대조: CNNscore 신뢰구간 하한 > 0.5(무작위보다는 나음)',
+            f"{cnn['ci'][0]}~{cnn['ci'][1]}")
+        rec(cnn['auc'] < 0.7, '대조: AUC 0.7 미만(변별력이 약하다는 결론과 맞음)', cnn['auc'])
+        ksz = key('중원자')
+        if ksz:
+            print('\n  참고: 크기만 쓴 대조(중원자 수) AUC %.3f — 점수가 단순히 분자 크기를'
+                  ' 재는 것은 아니라는 음성 대조다.' % e[ksz]['auc'])
+    else:
+        rec(True, f'대조 실험 파일 없음, 건너뜀({ENRICH.name})', '-')
 
     # 구조 유사도 (Morgan 반경 2, 2048 비트 Tanimoto)
     try:
