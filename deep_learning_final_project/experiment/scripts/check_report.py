@@ -1,4 +1,6 @@
-"""보고서 docx가 현재 스킬의 요구를 지켰는지 자동으로 점검한다(테스트용, 보고서를 쓰는 AI가 실행할 필요는 없다).
+"""보고서 docx가 현재 스킬의 요구를 지켰는지 자동으로 점검한다.
+
+**보고서를 쓰는 AI가 docx를 만든 뒤 반드시 실행한다.** FAIL이 남은 채로 사람에게 넘기지 않는다.
 
 사용: python experiment/scripts/check_report.py [report.docx] [--pages]
   --pages  Word(Windows)로 쪽수를 센다. 없으면 쪽수는 점검하지 않는다.
@@ -13,6 +15,11 @@ import zipfile
 from pathlib import Path
 
 from docx import Document
+
+try:                                   # 윈도우 콘솔(cp949)에서 µ, − 같은 글자로 죽지 않게 한다
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+except Exception:
+    pass
 
 ROOT = Path(__file__).resolve().parents[2]
 OFFICIAL = [
@@ -94,6 +101,37 @@ rec('FAIL' if unref else 'PASS', '본문 인용 번호가 목록에 있음', str
 notcited = sorted(set(range(1, len(refs) + 1)) - cited)
 rec('WARN' if notcited else 'PASS', '목록의 모든 문헌이 본문에서 인용됨', f'인용 안 된 번호 {notcited}' if notcited else '')
 
+# 절별 본문 글자 수(표·그림 캡션·참고문헌 제외) — 스킬 8절의 한도
+BUDGET = [('요약', 450), ('1. 질병과 표적', 500), ('2. 후보 선별 흐름', 600), ('3. 사용한 모델과 판단 기준', 350),
+          ('4. 도킹 결과와 점수 검증', 900), ('5. 최종 후보', 1500), ('6. 결론과 한계', 700)]
+HEADS = [b[0] for b in BUDGET[1:]]
+counts = {b[0]: 0 for b in BUDGET}
+bullets6 = 0
+cur = '요약'
+for t in paras:
+    txt = t.strip()
+    if not txt:
+        continue
+    hit = next((h for h in HEADS if txt == h or txt == h.split('. ')[1]), None)
+    if hit:
+        cur = hit
+        continue
+    if txt == '참고문헌':
+        cur = None
+        continue
+    if cur is None or re.match(r'^(그림|표) \d+\.', txt):
+        continue
+    if cur == '6. 결론과 한계' and txt.startswith('•'):
+        bullets6 += 1
+    counts[cur] += len(txt)
+
+over = [f'{k} {counts[k]:,}/{lim:,}' for k, lim in BUDGET if counts[k] > lim]
+total, tlim = sum(counts.values()), sum(b[1] for b in BUDGET)
+rec('FAIL' if over else 'PASS', '절별 본문 글자 수 한도', ', '.join(over))
+rec('FAIL' if total > tlim else 'PASS', f'본문 합계 {tlim:,}자 이하', f'{total:,}자')
+print('      절별 본문 글자 수: ' + '  '.join(f'{k.split(".")[0]}={counts[k]:,}' for k, _ in BUDGET))
+rec('FAIL' if bullets6 > 7 else 'PASS', '6절 글머리표 7줄 이하(한계 6 + 후속 연구 1)', f'{bullets6}줄')
+
 # 쪽수(선택)
 if '--pages' in sys.argv:
     out = Path(tempfile.gettempdir()) / 'check_report.pdf'
@@ -101,7 +139,7 @@ if '--pages' in sys.argv:
           f"$d.Repaginate();$n=$d.ComputeStatistics(2);$d.Close(0);$w.Quit();Write-Output $n")
     try:
         n = int(subprocess.run(['powershell', '-NoProfile', '-Command', ps], capture_output=True, text=True, timeout=180).stdout.strip())
-        rec('FAIL' if n > 20 else ('WARN' if n > 7 else 'PASS'), '쪽수(최대 20, 목표 5~7)', f'{n}쪽')
+        rec('FAIL' if n > 9 else ('WARN' if n > 8 else 'PASS'), '쪽수(목표 7~8, 9쪽 초과는 실패)', f'{n}쪽')
     except Exception as e:
         rec('WARN', '쪽수 계산 실패', str(e)[:80])
 
