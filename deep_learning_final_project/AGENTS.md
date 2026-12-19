@@ -1,22 +1,26 @@
 # AI 작업 지침 — DPP-4 스크리닝 보고서
 
-보고서를 만들어 달라는 요청을 받으면 **`skill/SKILL.md`를 끝까지 읽고 그대로 실행한다.**
+보고서를 만들어 달라는 요청을 받으면 **`skill/dpp4-screening-report/SKILL.md`를 끝까지 읽고 그대로 실행한다.**
 작업 폴더는 이 폴더(`deep_learning_final_project/`)이고, 이 폴더 밖의 파일은 읽지 않는다.
-GitHub 웹 페이지에서 읽지 않는다. 로컬 파일을 연다.
+GitHub 웹 페이지의 렌더링된 화면이 아니라 체크아웃된 로컬 파일을 연다.
+스크립트를 실행하고 근거 CSV를 읽어야 하므로, 먼저 저장소를 `git clone` 한다. 필요한 외부 패키지는 `python-docx` 하나다.
 
-1. `skill/SKILL.md` 를 끝까지 읽는다.
+1. `skill/dpp4-screening-report/SKILL.md` 를 끝까지 읽는다.
 2. `report/report_template.md` 를 `report/report.md` 로 복사하고 `【작성: …】` 빈칸을 모두 채운다.
    절 제목, `[표] …` 줄, `![설명](…)` 그림 줄, 표의 `|---|---|` 줄은 한 글자도 건드리지 않는다.
 3. `python experiment/scripts/build_report.py` 를 실행해 `report/report.docx` 를 만든다.
 4. `python experiment/scripts/check_report.py report/report.docx --pages` 를 실행한다.
-   **FAIL 이 하나라도 있으면 `report.md` 를 고쳐 3 번부터 다시 한다.** 통과할 때까지 되풀이하되, **세 번 고쳐도 FAIL 이 남으면 멈추고 현재 수치를 사람에게 보고한다.**
+   **FAIL 이 하나라도 있으면 `report.md` 를 고쳐 3 번부터 다시 한다.** 한도 안에 들어올 때까지 되풀이한다.
+   **바퀴마다 FAIL 개수와 한도 초과 글자 수를 적어 두고, 세 바퀴 연속으로 둘 다 줄지 않으면 멈추고 수치를 사람에게 보고한다.**
+   줄어들고 있으면 바퀴 수가 서른을 넘어도 계속한다. 멈출 이유는 횟수가 아니라 진전이 없는 것이다.
    검사기에 없는 기준(9 쪽 등)을 스스로 만들어 거기에 맞추려 하지 않는다.
-5. 파일 경로, 쪽수, 절별 글자 수를 알린다.
+5. `python experiment/scripts/verify_report_numbers.py` 를 실행해 보고서의 숫자가 근거 파일과 맞는지 확인한다.
+6. 두 검사의 **출력 전문을 그대로** 보인다. 파일 경로도 함께 알린다. 수치를 손으로 옮겨 적지 않는다.
 
 검사가 모두 통과하면 다음과 같이 나온다.
 
 ```
-FAIL 0  WARN 0  PASS 22
+FAIL 0  WARN 1  PASS 24
 ```
 
 ## 하지 않는 것
