@@ -1,10 +1,13 @@
 run_type = "sampling"
-device = "cuda:0"
+device = "cuda:0"          # CPU로 돌릴 때는 "cpu" (같은 결과, 약 60분)
+
 [parameters]
+# REINVENT4의 Mol2Mol 사전학습 모델. 저장소에 넣지 않았다(81 MB). 받는 곳은 README.md에 있다.
 model_file = "priors/pubchem_ecfp4_with_count_with_rank_reinvent4_dict_voc.prior"
-smiles_file = "C:/Users/DS/Desktop/deep_learning/reinvent/run1/seed.smi"
-output_file = "C:/Users/DS/Desktop/deep_learning/reinvent/run1/generated.csv"
-num_smiles = 1000
+# 아래 두 경로는 이 폴더(experiment/results/reinvent/) 기준이다.
+smiles_file = "seed.smi"
+output_file = "generated.csv"
+num_smiles = 1000          # 시드 1개당 뽑는 수
 unique_molecules = true
 sample_strategy = "multinomial"
 temperature = 1.0

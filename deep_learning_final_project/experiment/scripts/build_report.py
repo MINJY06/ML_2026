@@ -27,7 +27,7 @@ PAGE_W, MARGIN = 21.0, 2.5            # A4 폭, 좌우 여백(cm) -> 본문 폭 
 BODY_W = PAGE_W - 2 * MARGIN
 NAVY, LIGHT = '1F3864', 'DCE6F1'
 MAX_FIG_H = 7.0                       # 그림 최대 높이(cm). 9 이상이면 쪽 끝에 못 들어가 그림이 통째로 밀려 쪽수가 늘고, 너무 낮춰도 그만큼 쪽 끝이 비므로 7이 가장 적게 빈다
-ALLOWED_FIGS = {                      # 보고서에 쓸 수 있는 그림은 이 일곱 개뿐이다
+ALLOWED_FIGS = {                      # 보고서에 쓸 수 있는 그림은 이 아홉 개뿐이다
     'experiment/results/report_figures/screening_counts.png',
     'experiment/results/redock_2rgu/overlay.png',
     'experiment/results/report_figures/docking_scatter.png',
@@ -35,6 +35,8 @@ ALLOWED_FIGS = {                      # 보고서에 쓸 수 있는 그림은 �
     'experiment/results/report_figures/selection_steps.png',
     'experiment/results/report_figures/rule_ab_passrate.png',
     'experiment/results/finalist_review/structures.png',
+    'experiment/results/reinvent/reinvent_funnel.png',
+    'experiment/results/reinvent/reinvent_scatter.png',
 }
 OLD_MARKERS = ['CHEMBL5788958', 'CHEMBL5958083', 'CHEMBL4466328', 'CHEMBL5361167', '93개', '100개 중', 'pilot_ph74/main100']
 

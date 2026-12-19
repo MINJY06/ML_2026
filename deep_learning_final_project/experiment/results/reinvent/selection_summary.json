@@ -1,0 +1,24 @@
+{
+ "docked_ok": 1444,
+ "pareto": 31,
+ "after_admet": 23,
+ "after_logS_border": 21,
+ "after_scaffold": 16,
+ "final_new": 15,
+ "dropped_as_not_new": 1,
+ "dropped_ids": [
+  "GEN00002"
+ ],
+ "scaffolds": 15,
+ "productive_seeds": {
+  "CHEMBL36631": 8,
+  "CHEMBL4247833": 5,
+  "CHEMBL3953432": 1,
+  "CHEMBL1558522": 1
+ },
+ "seeds_with_no_survivor": 5,
+ "admet_cut": 0.45,
+ "logS_border_halfwidth": 0.7,
+ "cnn_max": 0.977,
+ "aff_min": -9.92
+}

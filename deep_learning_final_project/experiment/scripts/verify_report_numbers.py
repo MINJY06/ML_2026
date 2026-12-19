@@ -41,6 +41,20 @@ ADDED = ['CHEMBL3953432', 'CHEMBL5075094']        # 제외 풀 도킹에서 사�
 ADMET_CUT, TANIMOTO_CAP6, TANIMOTO_CAP8 = 0.45, 0.22, 0.24
 # 2차(전하 맞춤) 대조 실험 — 보고서 4절과 그림 3(b)
 ENRICH_CLAIM = {'n_active': 94, 'n_decoy': 470, 'CNNscore': 0.593, 'affinity': 0.601, '무작위': 0.500}
+# REINVENT 확장 — 보고서 6절. 근거는 experiment/results/reinvent/
+REINVENT_CLAIM = {
+    '생성(유효·고유)': 4697,
+    '신규(입체 포함 일치만 제외)': 4679,
+    '신규(입체 무시해도 일치 없음)': 4566,
+    '경구 우선까지 통과': 1477,
+    '도킹 성공': 1444,
+    'Pareto 전선': 31,
+    'ADMET 0.45 이하': 23,
+    'logS 경계 제외': 21,
+    '골격당 하나': 16,
+    '신규로 센 최종 수': 15,
+}
+RV = ROOT / 'experiment/results/reinvent'
 
 res = []
 def rec(ok, name, got, want=None):
@@ -77,6 +91,50 @@ def select(rs):
         best.setdefault(r['scaffold'], r)
     ranked = sorted(best.values(), key=lambda r: (-num(r, 'cnn'), r['chembl_id']))
     return par, adm, cln, ranked
+
+
+def verify_reinvent():
+    """보고서 6절의 수치를 reinvent/ 폴더에서 다시 센다. 폴더가 없으면 건너뛴다."""
+    nov, flt, dock = RV / 'novelty.csv', RV / 'filter.csv', RV / 'dock/results.csv'
+    if not (nov.exists() and flt.exists() and dock.exists()):
+        rec(True, 'REINVENT 확장(근거 폴더 없음, 건너뜀)', '-')
+        return
+    rows = lambda f: list(csv.DictReader(io.open(f, encoding='utf-8-sig')))
+    n = rows(nov)
+    got = {'생성(유효·고유)': len(n)}
+    loose = [r for r in n if not tru(r['is_seed']) and not tru(r['in_chembl'])]
+    strict = [r for r in loose if not tru(r['seed_flat_match']) and not tru(r['in_chembl_flat_only'])]
+    got['신규(입체 포함 일치만 제외)'] = len(loose)
+    got['신규(입체 무시해도 일치 없음)'] = len(strict)
+
+    f = rows(flt)
+    got['경구 우선까지 통과'] = sum(1 for r in f
+                                   if tru(r['pass_all_ruleB']) and not tru(r['is_seed']) and not tru(r['in_chembl']))
+    d = {r['chembl_id']: r for r in rows(dock) if r['status'] == 'ok'}
+    got['도킹 성공'] = len(d)
+
+    # 본 선별과 같은 네 단계를 여기서 처음부터 다시 돌린다
+    m = [dict(r, **d[r['gen_id']]) for r in f if r['gen_id'] in d]
+    obj = [(num(r, 'cnnscore'), -num(r, 'affinity'), num(r, 'pred_pIC50')) for r in m]
+    front = [i for i, a in enumerate(obj)
+             if not any(all(b[k] >= a[k] for k in range(3)) and any(b[k] > a[k] for k in range(3)) for b in obj)]
+    got['Pareto 전선'] = len(front)
+    p1 = [m[i] for i in front if admet_max(m[i]) <= ADMET_CUT]
+    got['ADMET 0.45 이하'] = len(p1)
+    p2 = [r for r in p1 if not tru(r['logS_border'])]
+    got['logS 경계 제외'] = len(p2)
+    seen, p3 = set(), []
+    for r in sorted(p2, key=lambda r: (-num(r, 'cnnscore'), r['gen_id'])):
+        if r['scaffold'] not in seen:
+            seen.add(r['scaffold']); p3.append(r)
+    got['골격당 하나'] = len(p3)
+    got['신규로 센 최종 수'] = sum(1 for r in p3 if not tru(r['is_seed']) and not tru(r['in_chembl'])
+                                   and not tru(r['seed_flat_match']) and not tru(r['in_chembl_flat_only']))
+
+    for k, want in REINVENT_CLAIM.items():
+        rec(got[k] == want, f'REINVENT {k}', got[k], want)
+    rec(len({r['scaffold'] for r in p3}) == len(p3), 'REINVENT 최종 후보의 골격이 모두 다름',
+        f"{len({r['scaffold'] for r in p3})}종 / {len(p3)}개")
 
 
 def main(path):
@@ -165,6 +223,8 @@ def main(path):
                 f'최종 5 + 예비 1 의 {len(pairs)}쌍 Tanimoto <= {TANIMOTO_CAP6}', f'최대 {max(pairs):.3f}')
     except ImportError:
         rec(True, '구조 유사도(RDKit 없음, 건너뜀)', '-')
+
+    verify_reinvent()
 
     print()
     bad = 0

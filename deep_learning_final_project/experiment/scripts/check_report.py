@@ -30,12 +30,15 @@ OFFICIAL = [
     'experiment/results/report_figures/rule_ab_flow.png',
     'experiment/results/report_figures/rule_ab_passrate.png',
     'experiment/results/finalist_review/structures.png',
+    'experiment/results/reinvent/reinvent_funnel.png',
+    'experiment/results/reinvent/reinvent_scatter.png',
 ]
 FINAL = ['CHEMBL3463330', 'CHEMBL4990373', 'CHEMBL36631', 'CHEMBL4247833', 'CHEMBL4983542', 'CHEMBL1558522', 'CHEMBL3953432', 'CHEMBL5075094']
 LEAK = ['【작성', '[표]', '】', '|---', '![', '수업 예시', '출처를 붙였다', 'SKILL', '템플릿']   # 이 문구가 있으면 지침이 새어 나온 것
 SOFT = ['쓰지 않는다', '한 행으로 넣는다', '라고 쓴다']                                     # 본문에 정당하게 쓰일 수도 있어 사람이 확인한다
 MUST = ['Why?', '규칙 A', '규칙 B', '용해도 미검증', '후속 검증 우선 후보', '1.526', '1.483', 'S1', 'S8', '사후', 'added', '로그값', '파란 선',
-        '더 좋은 다른 후보가 없는', '1 µM', '양성 대조', 'priority', '0.557', '0.593', '0.500']
+        '더 좋은 다른 후보가 없는', '1 µM', '양성 대조', 'priority', '0.557', '0.593', '0.500',
+        'Mol2Mol', '4,697', '4,679', '4,566', 'GEN', '유래 시드']
 OLD = [r'CHEMBL5788958', r'main100', r'Prioritized', r'Selected for docking', r'(?<![\d,.])93개']
 
 res = []
@@ -121,7 +124,8 @@ rec('FAIL' if notcited else 'PASS', '목록의 모든 문헌이 본문에서 인
 
 # 절별 본문 글자 수(표·그림 캡션·참고문헌 제외) — 스킬 8절의 한도
 BUDGET = [('요약', 450), ('1. 질병과 표적', 520), ('2. 후보 선별 흐름', 700), ('3. 사용한 모델과 판단 기준', 350),
-          ('4. 도킹 결과와 점수 검증', 1400), ('5. 최종 후보', 2500), ('6. 결론과 한계', 950)]
+          ('4. 도킹 결과와 점수 검증', 1400), ('5. 최종 후보', 2500),
+          ('6. 신규 구조 생성(REINVENT)', 1500), ('7. 결론과 한계', 950)]
 HEADS = [b[0] for b in BUDGET[1:]]
 counts = {b[0]: 0 for b in BUDGET}
 bullets6 = 0
@@ -140,7 +144,7 @@ for t in paras:
         continue
     if cur is None or re.match(r'^(그림|표) \d+\.', txt):
         continue
-    if cur == '6. 결론과 한계' and txt.startswith('•'):
+    if cur == '7. 결론과 한계' and txt.startswith('•'):
         bullets6 += 1
         len6.append(len(txt))
     counts[cur] += len(txt)
@@ -150,10 +154,10 @@ total, tlim = sum(counts.values()), sum(b[1] for b in BUDGET)
 rec('FAIL' if over else 'PASS', '절별 본문 글자 수 한도', ', '.join(over))
 rec('FAIL' if total > tlim else 'PASS', f'본문 합계 {tlim:,}자 이하', f'{total:,}자')
 print('      절별 본문 글자 수: ' + '  '.join(f'{k.split(".")[0]}={counts[k]:,}' for k, _ in BUDGET))
-rec('FAIL' if bullets6 > 7 else 'PASS', '6절 글머리표 7줄 이하(한계 6 + 후속 연구 1)', f'{bullets6}줄')
-# 줄 수만 세면 줄이 길어져도 통과한다(실측: 6줄이 795자로 한도 950의 6절을 혼자 넘겼다)
+rec('FAIL' if bullets6 > 7 else 'PASS', '7절(결론과 한계) 글머리표 7줄 이하(한계 6 + 후속 연구 1)', f'{bullets6}줄')
+# 줄 수만 세면 줄이 길어져도 통과한다(실측: 6줄이 795자로 한도 950의 결론 절을 혼자 넘겼다)
 over6 = [n for n in len6 if n > 70]
-rec('WARN' if over6 else 'PASS', '6절 글머리표 한 줄 70자 이하(스킬 8절. 절 한도를 넘겼을 때 먼저 줄일 곳)',
+rec('WARN' if over6 else 'PASS', '7절(결론과 한계) 글머리표 한 줄 70자 이하(스킬 8절. 절 한도를 넘겼을 때 먼저 줄일 곳)',
     (f'{len(over6)}줄 초과, 최장 {max(len6)}자' if over6 else (f'최장 {max(len6)}자' if len6 else '')))
 
 # 쪽수(선택)
@@ -163,7 +167,7 @@ if '--pages' in sys.argv:
           f"$d.Repaginate();$n=$d.ComputeStatistics(2);$d.Close(0);$w.Quit();Write-Output $n")
     try:
         n = int(subprocess.run(['powershell', '-NoProfile', '-Command', ps], capture_output=True, text=True, timeout=180).stdout.strip())
-        rec('FAIL' if n > 13 else 'PASS', '쪽수(한도 13쪽. 과제 한도는 20쪽)', f'{n}쪽')
+        rec('FAIL' if n > 15 else 'PASS', '쪽수(한도 15쪽. 과제 한도는 20쪽)', f'{n}쪽')
     except Exception as e:
         rec('WARN', '쪽수 계산 실패', str(e)[:80])
 
