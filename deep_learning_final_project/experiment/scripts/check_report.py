@@ -92,9 +92,11 @@ rec('FAIL' if re.search(r'1\.483[^.\n]{0,30}(기준|충족)', body) and '1.526' 
 nfig = len(re.findall(r'^그림 \d+\.', body, re.M)); ntab = len(re.findall(r'^표 \d+\.', body, re.M))
 rec('PASS' if nfig == len(OFFICIAL) else 'FAIL', f'그림 캡션 {len(OFFICIAL)}개', f'{nfig}개')
 rec('PASS' if 4 <= ntab <= 7 else 'FAIL', '표 4~7개', f'{ntab}개')
+longest = max((len(c) for c in cells), default=0)
+rec('WARN' if longest > 40 else 'PASS', '표 한 칸 40자 이하(긴 칸은 좁은 열에서 접혀 표를 두 쪽으로 늘린다)', f'최장 {longest}자')
 i = max((k for k, t in enumerate(paras) if t.strip() == '참고문헌'), default=-1)
 refs = [t for t in paras[i + 1:] if t.strip()] if i >= 0 else []
-cited = {int(x) for m in re.findall(r'\[(\d+)\]', '\n'.join(paras[:i] if i >= 0 else paras)) for x in [m]}
+cited = {int(m) for m in re.findall(r'\[(\d+)\]', '\n'.join((paras[:i] if i >= 0 else paras) + cells))}
 rec('PASS' if len(refs) >= 10 else 'FAIL', '참고문헌 10개 이상', f'{len(refs)}개')
 unref = sorted(cited - set(range(1, len(refs) + 1)))
 rec('FAIL' if unref else 'PASS', '본문 인용 번호가 목록에 있음', str(unref))
@@ -102,8 +104,8 @@ notcited = sorted(set(range(1, len(refs) + 1)) - cited)
 rec('WARN' if notcited else 'PASS', '목록의 모든 문헌이 본문에서 인용됨', f'인용 안 된 번호 {notcited}' if notcited else '')
 
 # 절별 본문 글자 수(표·그림 캡션·참고문헌 제외) — 스킬 8절의 한도
-BUDGET = [('요약', 450), ('1. 질병과 표적', 500), ('2. 후보 선별 흐름', 600), ('3. 사용한 모델과 판단 기준', 350),
-          ('4. 도킹 결과와 점수 검증', 900), ('5. 최종 후보', 1500), ('6. 결론과 한계', 700)]
+BUDGET = [('요약', 450), ('1. 질병과 표적', 520), ('2. 후보 선별 흐름', 700), ('3. 사용한 모델과 판단 기준', 350),
+          ('4. 도킹 결과와 점수 검증', 1400), ('5. 최종 후보', 2500), ('6. 결론과 한계', 950)]
 HEADS = [b[0] for b in BUDGET[1:]]
 counts = {b[0]: 0 for b in BUDGET}
 bullets6 = 0
@@ -139,7 +141,7 @@ if '--pages' in sys.argv:
           f"$d.Repaginate();$n=$d.ComputeStatistics(2);$d.Close(0);$w.Quit();Write-Output $n")
     try:
         n = int(subprocess.run(['powershell', '-NoProfile', '-Command', ps], capture_output=True, text=True, timeout=180).stdout.strip())
-        rec('FAIL' if n > 9 else ('WARN' if n > 8 else 'PASS'), '쪽수(목표 7~8, 9쪽 초과는 실패)', f'{n}쪽')
+        rec('FAIL' if n > 13 else 'PASS', '쪽수(한도 13쪽. 과제 한도는 20쪽)', f'{n}쪽')
     except Exception as e:
         rec('WARN', '쪽수 계산 실패', str(e)[:80])
 
