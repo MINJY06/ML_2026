@@ -1,0 +1,10 @@
+run_type = "sampling"
+device = "cuda:0"
+[parameters]
+model_file = "priors/pubchem_ecfp4_with_count_with_rank_reinvent4_dict_voc.prior"
+smiles_file = "C:/Users/DS/Desktop/deep_learning/reinvent/run1/seed.smi"
+output_file = "C:/Users/DS/Desktop/deep_learning/reinvent/run1/generated.csv"
+num_smiles = 1000
+unique_molecules = true
+sample_strategy = "multinomial"
+temperature = 1.0

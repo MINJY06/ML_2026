@@ -1,0 +1,11 @@
+stage,rule,n_all,n_new
+solubility,rule_B,3991,3974
+activity,rule_B,3018,3002
+admet,rule_B,2127,2113
+joint,rule_B,1552,1539
+oral_priority,rule_B,1490,1477
+solubility,rule_A,3652,3635
+activity,rule_A,2693,2677
+admet,rule_A,2052,2038
+joint,rule_A,1487,1474
+oral_priority,rule_A,1441,1428

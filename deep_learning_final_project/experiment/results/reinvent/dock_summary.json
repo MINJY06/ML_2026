@@ -1,0 +1,13 @@
+{
+ "docked": 1477,
+ "ok": 1444,
+ "prep_failed": 33,
+ "cnn_median": 0.805,
+ "cnn_max": 0.977,
+ "aff_median": -7.01,
+ "aff_min": -9.92,
+ "pareto": 31,
+ "pareto_admet045": 23,
+ "cnn_ge_worst_seed": 110,
+ "aff_le_worst_seed": 1041
+}

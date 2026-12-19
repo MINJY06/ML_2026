@@ -1,0 +1,12 @@
+{
+ "raw_rows": 4697,
+ "valid_rows": 4697,
+ "invalid": 0,
+ "unique_valid": 4697,
+ "identical_to_a_seed": 9,
+ "stereo_variant_of_a_seed": 80,
+ "already_in_chembl_exact": 18,
+ "chembl_flat_only": 113,
+ "new_vs_chembl_and_seeds": 4679,
+ "produced_by_more_than_one_seed": 0
+}

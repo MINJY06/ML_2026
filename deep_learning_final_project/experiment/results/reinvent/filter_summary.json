@@ -1,0 +1,44 @@
+{
+ "esol_heldout_mae": 0.7,
+ "esol_heldout_r2": 0.846,
+ "unique_valid": 4697,
+ "seeds_in_output": 9,
+ "known_in_chembl": 18,
+ "new_molecules": 4679,
+ "stage2_pass": 4235,
+ "stage2_pass_new": 4218,
+ "sequential_all": {
+  "rule_B": {
+   "solubility": 3991,
+   "activity": 3018,
+   "admet": 2127,
+   "joint": 1552,
+   "oral_priority": 1490
+  },
+  "rule_A": {
+   "solubility": 3652,
+   "activity": 2693,
+   "admet": 2052,
+   "joint": 1487,
+   "oral_priority": 1441
+  }
+ },
+ "sequential_new_only": {
+  "rule_B": {
+   "solubility": 3974,
+   "activity": 3002,
+   "admet": 2113,
+   "joint": 1539,
+   "oral_priority": 1477
+  },
+  "rule_A": {
+   "solubility": 3635,
+   "activity": 2677,
+   "admet": 2038,
+   "joint": 1474,
+   "oral_priority": 1428
+  }
+ },
+ "pass_all_ruleB_new": 1477,
+ "elapsed_min": 1.2
+}
