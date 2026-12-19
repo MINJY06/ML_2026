@@ -91,7 +91,21 @@ rec('FAIL' if re.search(r'1\.483[^.\n]{0,30}(기준|충족)', body) and '1.526' 
 # 구조: 그림·표 번호, 표 수, 참고문헌
 nfig = len(re.findall(r'^그림 \d+\.', body, re.M)); ntab = len(re.findall(r'^표 \d+\.', body, re.M))
 rec('PASS' if nfig == len(OFFICIAL) else 'FAIL', f'그림 캡션 {len(OFFICIAL)}개', f'{nfig}개')
-rec('PASS' if 4 <= ntab <= 7 else 'FAIL', '표 4~7개', f'{ntab}개')
+# 표·그림은 양식(report_template.md)이 정한 것이 그 순서 그대로 있어야 한다.
+# 개수만 세면 표가 빠져도 통과한다(실제로 참조 구조표와 GNINA 설정표가 빠진 채 PASS가 났다).
+TPL = (ROOT / 'report/report_template.md').read_text(encoding='utf-8')
+for label, want, got in (
+        ('표', re.findall(r'^\[표\] (.+?)\s*$', TPL, re.M), re.findall(r'^표 \d+\. (.+?)\s*$', body, re.M)),
+        ('그림', re.findall(r'^!\[(.+?)\]\(', TPL, re.M), re.findall(r'^그림 \d+\. (.+?)\s*$', body, re.M))):
+    miss = [x for x in want if x not in got]
+    extra = [x for x in got if x not in want]
+    if miss or extra:
+        detail = ('빠짐: ' + ', '.join(miss) if miss else '') + (('  없는 것: ' + ', '.join(extra)) if extra else '')
+    elif got != want:
+        detail = '순서가 양식과 다르다'
+    else:
+        detail = f'{len(got)}개'
+    rec('PASS' if got == want else 'FAIL', f'양식이 정한 {label} {len(want)}개가 순서대로 있음', detail)
 longest = max((len(c) for c in cells), default=0)
 rec('WARN' if longest > 40 else 'PASS', '표 한 칸 40자 이하(긴 칸은 좁은 열에서 접혀 표를 두 쪽으로 늘린다)', f'최장 {longest}자')
 i = max((k for k, t in enumerate(paras) if t.strip() == '참고문헌'), default=-1)
