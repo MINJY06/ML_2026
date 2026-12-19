@@ -23,6 +23,7 @@ except Exception:
 ROOT = Path(__file__).resolve().parents[2]
 TPL = ROOT / 'report/report_template.md'
 CHECKER = ROOT / 'experiment/scripts/check_report.py'
+ROUND_CAP = 15                 # 사용자가 정한 상한. SKILL.md 의 '열다섯 바퀴'와 같은 값이다.
 
 
 def budget_from_checker():
@@ -111,8 +112,45 @@ def main(path):
         print('  (빈 절만 끼워 넣으면 내용 없는 절이 그대로 보고서에 들어간다.)')
     if any(not ok for ok, name, _ in res if '글자 수' in name or '합계' in name):
         print('\n분량은 report.md 안에서 줄인다. 줄이는 순서는 SKILL.md 8절에 있다.')
+        if track_rounds(path, sum(counts[n] - l for n, l in BUDGET if counts[n] > l), structural):
+            return 2
     print('\n이 검사가 FAIL 0 이 될 때까지 build_report.py 를 돌리지 않는다.')
     return 1
+
+
+def track_rounds(path, over, structural):
+    """깎는 바퀴를 세어 둔다. 글로 적은 멈춤 조건은 지켜지지 않은 적이 있어 검사기가 직접 센다.
+
+    되돌아온 값이 True 이면 멈춰야 하는 바퀴다(진전 없음 또는 상한 도달).
+    """
+    import json
+    state = path.parent / '.draft_rounds.json'
+    hist = []
+    if state.exists() and not structural:
+        try:
+            hist = json.loads(state.read_text(encoding='utf-8')).get('over', [])
+        except Exception:
+            hist = []
+    hist.append(over)
+    state.write_text(json.dumps({'over': hist}, ensure_ascii=False), encoding='utf-8')
+
+    n = len(hist)
+    trail = ' → '.join(f'{v:,}' for v in hist[-4:])
+    print(f'\n  깎는 바퀴 {n}/{ROUND_CAP}   초과 글자 수: {trail}')
+
+    stalled = n >= 4 and hist[-1] >= hist[-4]
+    if not (stalled or n >= ROUND_CAP):
+        print(f'  (줄고 있으면 계속한다. {state.name} 은 이 수를 기억하려고 검사기가 쓴 파일이다.)')
+        return False
+
+    why = '세 바퀴 동안 초과 글자 수가 줄지 않았다' if stalled else f'{ROUND_CAP}바퀴를 채웠다'
+    print('\n' + '=' * 64)
+    print(f'  멈춰라. {why}.')
+    print('  더 깎지 말고, 위의 절별 수치를 그대로 사람에게 보고한다.')
+    print('  깎아서 해결할 문제가 아니라는 뜻이므로 사람의 판단이 필요하다.')
+    print('=' * 64)
+    state.unlink(missing_ok=True)
+    return True
 
 
 if __name__ == '__main__':

@@ -45,3 +45,6 @@ experiment/results/enrichment_dpp4/*.log
 !experiment/results/enrichment_dpp4/run.log
 experiment/results/full4970/analysis/seed_repeat/*_poses.sdf
 experiment/results/full4970/analysis/seed_repeat/*.log
+
+# 검사기가 깎는 바퀴를 세려고 쓰는 파일
+report/.draft_rounds.json
