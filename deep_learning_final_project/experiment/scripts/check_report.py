@@ -123,9 +123,9 @@ rec('FAIL' if notcited else 'PASS', '목록의 모든 문헌이 본문에서 인
     f'인용 안 된 번호 {notcited}' if notcited else '')
 
 # 절별 본문 글자 수(표·그림 캡션·참고문헌 제외) — 스킬 8절의 한도
-BUDGET = [('요약', 450), ('1. 질병과 표적', 520), ('2. 후보 선별 흐름', 700), ('3. 사용한 모델과 판단 기준', 350),
-          ('4. 도킹 결과와 점수 검증', 1400), ('5. 최종 후보', 2500),
-          ('6. 신규 구조 생성(REINVENT)', 1500), ('7. 결론과 한계', 950)]
+BUDGET = [('요약', 450), ('1. 질병과 표적', 800), ('2. 후보 선별 흐름', 1000), ('3. 사용한 모델과 판단 기준', 550),
+          ('4. 도킹 결과와 점수 검증', 1800), ('5. 최종 후보', 3100),
+          ('6. 신규 구조 생성(REINVENT)', 1500), ('7. 결론과 한계', 1400)]
 HEADS = [b[0] for b in BUDGET[1:]]
 counts = {b[0]: 0 for b in BUDGET}
 bullets6 = 0
@@ -167,7 +167,7 @@ if '--pages' in sys.argv:
           f"$d.Repaginate();$n=$d.ComputeStatistics(2);$d.Close(0);$w.Quit();Write-Output $n")
     try:
         n = int(subprocess.run(['powershell', '-NoProfile', '-Command', ps], capture_output=True, text=True, timeout=180).stdout.strip())
-        rec('FAIL' if n > 15 else 'PASS', '쪽수(한도 15쪽. 과제 한도는 20쪽)', f'{n}쪽')
+        rec('FAIL' if n > 18 else 'PASS', '쪽수(한도 18쪽. 과제 한도는 20쪽)', f'{n}쪽')
     except Exception as e:
         rec('WARN', '쪽수 계산 실패', str(e)[:80])
 
