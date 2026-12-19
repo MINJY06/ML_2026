@@ -18,6 +18,7 @@ pip install python-docx
 2. 그 두 파일이 정한 순서대로 실행한다. 아래는 요약이며, 두 파일과 다르면 두 파일을 따른다.
    - `report/report_template.md` → `report/report.md` 복사(맨 처음 한 번만)
    - `【작성: …】` 빈칸 채우기
+   - `python -X utf8 experiment/scripts/check_draft.py` → `FAIL 0` 이 될 때까지 `report.md` 만 고친다(0.2 초)
    - `python experiment/scripts/build_report.py`
    - `python experiment/scripts/check_report.py report/report.docx --pages`
    - `python experiment/scripts/verify_report_numbers.py`
