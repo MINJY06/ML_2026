@@ -115,7 +115,9 @@ rec('PASS' if len(refs) >= 10 else 'FAIL', '참고문헌 10개 이상', f'{len(r
 unref = sorted(cited - set(range(1, len(refs) + 1)))
 rec('FAIL' if unref else 'PASS', '본문 인용 번호가 목록에 있음', str(unref))
 notcited = sorted(set(range(1, len(refs) + 1)) - cited)
-rec('WARN' if notcited else 'PASS', '목록의 모든 문헌이 본문에서 인용됨', f'인용 안 된 번호 {notcited}' if notcited else '')
+# 경고로 두었더니 네 번의 재현에서 네 번 다 무시됐다. 19개 중 2개만 인용한 채로 끝났다.
+rec('FAIL' if notcited else 'PASS', '목록의 모든 문헌이 본문에서 인용됨(9절의 배치표대로)',
+    f'인용 안 된 번호 {notcited}' if notcited else '')
 
 # 절별 본문 글자 수(표·그림 캡션·참고문헌 제외) — 스킬 8절의 한도
 BUDGET = [('요약', 450), ('1. 질병과 표적', 520), ('2. 후보 선별 흐름', 700), ('3. 사용한 모델과 판단 기준', 350),
