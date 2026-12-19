@@ -99,11 +99,20 @@ def main(path):
         bad += not ok
         print(('PASS' if ok else 'FAIL') + f'  {name}' + (f'  -> {detail}' if detail else ''))
     print(f'\nFAIL {bad}  PASS {len(res) - bad}')
-    if bad:
-        print('\n여기서 고친다. 이 검사가 통과하기 전에는 build_report.py 를 돌리지 않는다.')
-    else:
+    if not bad:
         print('\n다음: python -X utf8 experiment/scripts/build_report.py')
-    return 1 if bad else 0
+        return 0
+
+    # 틀이 어긋난 것과 분량이 넘친 것은 할 일이 다르다. 어느 쪽인지 짚어 준다.
+    structural = any(not ok for ok, name, _ in res if '순서 그대로' in name)
+    if structural:
+        print('\n이 초안은 지금 양식보다 오래되었다. 절 제목·표 줄·그림 줄은 손으로 더하지 말고,')
+        print('  report/report_template.md 를 report/report.md 로 **다시 복사**한 뒤 빈칸을 처음부터 채운다.')
+        print('  (빈 절만 끼워 넣으면 내용 없는 절이 그대로 보고서에 들어간다.)')
+    if any(not ok for ok, name, _ in res if '글자 수' in name or '합계' in name):
+        print('\n분량은 report.md 안에서 줄인다. 줄이는 순서는 SKILL.md 8절에 있다.')
+    print('\n이 검사가 FAIL 0 이 될 때까지 build_report.py 를 돌리지 않는다.')
+    return 1
 
 
 if __name__ == '__main__':
