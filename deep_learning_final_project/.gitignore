@@ -45,3 +45,8 @@ experiment/results/enrichment_dpp4/*.log
 !experiment/results/enrichment_dpp4/run.log
 experiment/results/full4970/analysis/seed_repeat/*_poses.sdf
 experiment/results/full4970/analysis/seed_repeat/*.log
+
+# 채워진 보고서 원고는 저장소에 두지 않는다.
+# clone 한 사람이 report_template.md 를 복사해 빈칸부터 채우게 하기 위해서다.
+# 제출본은 report/report.docx 와 report/report.pdf 에 남아 있다.
+report/report.md
