@@ -57,6 +57,12 @@ def main(path):
             ('순서가 양식과 다르다' if sorted(got) == sorted(want) else f'{len(got)}개 있음'))
         rec(got == want, f'양식의 {label} {len(want)}개가 순서 그대로', detail)
 
+    # 3) 양식의 브리프 문구가 문장으로 새어 나왔는지 — check_report.py 의 BRIEF 와 같은 규칙.
+    #    docx 를 만든 뒤에 잡으면 한 바퀴를 더 돌아야 해서 여기서 먼저 본다.
+    brief = [k for k in ('쓰지 않는다', '한 행으로 넣는다') if k in text]
+    rec(not brief, '작성 지시 문구가 본문에 없음',
+        (', '.join(brief) + ' — 양식의 브리프를 문장으로 옮긴 것이다. 지시가 아니라 사실을 서술한다') if brief else '')
+
     # 3) 절별 본문 글자 수 — check_report.py 와 같은 규칙(표·그림 줄·캡션·참고문헌 제외)
     heads = [b[0] for b in BUDGET[1:]]
     counts = {b[0]: 0 for b in BUDGET}

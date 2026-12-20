@@ -35,7 +35,11 @@ OFFICIAL = [
 ]
 FINAL = ['CHEMBL3463330', 'CHEMBL4990373', 'CHEMBL36631', 'CHEMBL4247833', 'CHEMBL4983542', 'CHEMBL1558522', 'CHEMBL3953432', 'CHEMBL5075094']
 LEAK = ['【작성', '[표]', '】', '|---', '![', '수업 예시', '출처를 붙였다', 'SKILL', '템플릿']   # 이 문구가 있으면 지침이 새어 나온 것
-SOFT = ['쓰지 않는다', '한 행으로 넣는다', '라고 쓴다']                                     # 본문에 정당하게 쓰일 수도 있어 사람이 확인한다
+# 양식의 【작성】 브리프 6곳에 '쓰지 않는다'가 들어 있어 그 지시가 문장으로 새어 나온다.
+# 경고로 두었더니 두 판 연속 샜고(한 번은 '이 숫자는 본문에 쓰지 않는다'라고 쓰면서
+# 그 숫자를 본문에 다 적었다), 정당하게 쓰인 적은 세 판 중 한 번도 없었다. FAIL로 올린다.
+BRIEF = ['쓰지 않는다', '한 행으로 넣는다']
+SOFT = ['라고 쓴다']                      # 본문에 정당하게 쓰일 수 있어 사람이 확인한다
 MUST = ['Why?', '규칙 A', '규칙 B', '용해도 미검증', '후속 검증 우선 후보', '1.526', '1.483', 'S1', 'S8', '사후', 'added', '로그값', '파란 선',
         '더 좋은 다른 후보가 없는', '1 µM', '양성 대조', 'priority', '0.557', '0.593', '0.500',
         'Mol2Mol', '4,697', '4,679', '4,566', 'GEN', '유래 시드']
@@ -76,8 +80,11 @@ rec('PASS' if main == 11 else 'FAIL', '본문 11pt', f'가장 많은 글자 크�
 # 남은 빈칸·지침 문장
 bad = [k for k in LEAK if k in alltext]
 rec('FAIL' if bad else 'PASS', '빈칸·지침 문장 없음', ', '.join(bad))
+brief = [k for k in BRIEF if k in alltext]
+rec('FAIL' if brief else 'PASS', '작성 지시 문구가 본문에 없음',
+    (', '.join(brief) + ' — 양식의 브리프를 문장으로 옮긴 것이다. 지시가 아니라 사실을 서술한다') if brief else '')
 soft = [k for k in SOFT if k in alltext]
-rec('WARN' if soft else 'PASS', '지침 문장(‘…쓰지 않는다’ 등)이 본문에 없음', ', '.join(soft) + ' (문맥 확인)' if soft else '')
+rec('WARN' if soft else 'PASS', '지침 문장(‘…라고 쓴다’ 등)이 본문에 없음', ', '.join(soft) + ' (문맥 확인)' if soft else '')
 old = [k for k in OLD if re.search(k, alltext)]
 rec('FAIL' if old else 'PASS', '옛 93개 후보 흔적 없음', ', '.join(old))
 
