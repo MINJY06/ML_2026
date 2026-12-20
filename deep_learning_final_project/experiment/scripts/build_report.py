@@ -41,7 +41,7 @@ ALLOWED_FIGS = {                      # 보고서에 쓸 수 있는 그림은 �
 OLD_MARKERS = ['CHEMBL5788958', 'CHEMBL5958083', 'CHEMBL4466328', 'CHEMBL5361167', '93개', '100개 중', 'pilot_ph74/main100']
 
 
-def set_font(run, size=10, bold=None, color=None, italic=None):
+def set_font(run, size=11, bold=None, color=None, italic=None):
     run.font.name = FONT
     run._element.rPr.rFonts.set(qn('w:eastAsia'), FONT)
     run.font.size = Pt(size)
@@ -53,7 +53,7 @@ def set_font(run, size=10, bold=None, color=None, italic=None):
         run.font.color.rgb = RGBColor.from_string(color)
 
 
-def add_inline(par, text, size=10, color=None, bold=None):
+def add_inline(par, text, size=11, color=None, bold=None):
     for i, part in enumerate(re.split(r'\*\*(.+?)\*\*', text)):
         if part:
             set_font(par.add_run(part), size, bold=True if (i % 2 or bold) else None, color=color)
@@ -177,7 +177,7 @@ def build(src, out):
     sec.page_width, sec.page_height = Cm(21.0), Cm(29.7)
     sec.left_margin = sec.right_margin = Cm(MARGIN)
     sec.top_margin = sec.bottom_margin = Cm(2.5)
-    st = doc.styles['Normal']; st.font.name = FONT; st.font.size = Pt(10)
+    st = doc.styles['Normal']; st.font.name = FONT; st.font.size = Pt(11)
     st.element.rPr.rFonts.set(qn('w:eastAsia'), FONT)
 
     raw = src.read_text(encoding='utf-8')
