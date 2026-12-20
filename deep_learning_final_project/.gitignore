@@ -50,3 +50,6 @@ experiment/results/full4970/analysis/seed_repeat/*.log
 # clone 한 사람이 report_template.md 를 복사해 빈칸부터 채우게 하기 위해서다.
 # 제출본은 report/report.docx 와 report/report.pdf 에 남아 있다.
 report/report.md
+
+# 검사기가 깎는 바퀴를 세려고 쓰는 파일
+report/.draft_rounds.json
