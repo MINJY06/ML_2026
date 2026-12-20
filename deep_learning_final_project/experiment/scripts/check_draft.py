@@ -30,13 +30,14 @@ def budget_from_checker():
     """check_report.py 소스에서 BUDGET 목록만 꺼낸다. 불러오면 docx 를 읽으려 해서 쓸 수 없다."""
     src = CHECKER.read_text(encoding='utf-8')
     m = re.search(r'^BUDGET = (\[.*?\])\n', src, re.S | re.M)
-    if not m:
-        sys.exit('check_report.py 에서 BUDGET 을 찾지 못했다. 두 파일이 어긋났다.')
-    return ast.literal_eval(m.group(1))
+    t = re.search(r'^TOTAL = (\d+)$', src, re.M)
+    if not m or not t:
+        sys.exit('check_report.py 에서 BUDGET/TOTAL 을 찾지 못했다. 두 파일이 어긋났다.')
+    return ast.literal_eval(m.group(1)), int(t.group(1))
 
 
 def main(path):
-    BUDGET = budget_from_checker()
+    BUDGET, TOTAL = budget_from_checker()
     text = path.read_text(encoding='utf-8')
     tpl = TPL.read_text(encoding='utf-8')
     res = []
@@ -89,7 +90,7 @@ def main(path):
         print(f'  {name:28} {n:>6,} / {lim:,}{flag}')
         if n > lim:
             over.append(f'{name} {n - lim:,}자 초과')
-    total, tlim = sum(counts.values()), sum(b[1] for b in BUDGET)
+    total, tlim = sum(counts.values()), TOTAL
     print(f'  {"본문 합계":28} {total:>6,} / {tlim:,}')
     rec(not over, '절별 본문 글자 수 한도', ' / '.join(over))
     rec(total <= tlim, '본문 합계 한도', f'{total:,}자')

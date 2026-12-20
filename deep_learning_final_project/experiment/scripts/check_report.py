@@ -123,9 +123,14 @@ rec('FAIL' if notcited else 'PASS', '목록의 모든 문헌이 본문에서 인
     f'인용 안 된 번호 {notcited}' if notcited else '')
 
 # 절별 본문 글자 수(표·그림 캡션·참고문헌 제외) — 스킬 8절의 한도
-BUDGET = [('요약', 450), ('1. 질병과 표적', 520), ('2. 후보 선별 흐름', 850), ('3. 사용한 모델과 판단 기준', 450),
+BUDGET = [('요약', 450), ('1. 질병과 표적', 800), ('2. 후보 선별 흐름', 1000), ('3. 사용한 모델과 판단 기준', 550),
           ('4. 도킹 결과와 점수 검증', 1800), ('5. 최종 후보', 3100),
-          ('6. 신규 구조 생성(REINVENT)', 1500), ('7. 결론과 한계', 1250)]
+          ('6. 신규 구조 생성(REINVENT)', 1500), ('7. 결론과 한계', 1400)]
+# 절별 한도는 한 절이 독식하는 것만 막는 느슨한 울타리다(합은 10,600자).
+# 분량을 실제로 묶는 것은 아래 합계 한도이고, 이 값이 18쪽에 해당한다.
+# 절마다 빠듯하게 조였더니 판마다 걸리는 절이 달라 깎는 바퀴만 늘었다
+# (실측: 1절이 한 판 393자, 다른 판 710자. 같은 스킬·같은 근거인데도 1.8배).
+TOTAL = 9400
 HEADS = [b[0] for b in BUDGET[1:]]
 counts = {b[0]: 0 for b in BUDGET}
 bullets6 = 0
@@ -150,7 +155,7 @@ for t in paras:
     counts[cur] += len(txt)
 
 over = [f'{k} {counts[k]:,}/{lim:,}' for k, lim in BUDGET if counts[k] > lim]
-total, tlim = sum(counts.values()), sum(b[1] for b in BUDGET)
+total, tlim = sum(counts.values()), TOTAL
 rec('FAIL' if over else 'PASS', '절별 본문 글자 수 한도', ', '.join(over))
 rec('FAIL' if total > tlim else 'PASS', f'본문 합계 {tlim:,}자 이하', f'{total:,}자')
 print('      절별 본문 글자 수: ' + '  '.join(f'{k.split(".")[0]}={counts[k]:,}' for k, _ in BUDGET))
